@@ -1,0 +1,2841 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>רווקים לשקד 🌴 אילת מרץ — קבוצת הדוטים</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #0b141a;
+      --bg-panel: #111b21;
+      --bg-header: #202c33;
+      --bg-input: #2a3942;
+      --bg-bubble-in: #202c33;
+      --bg-bubble-out: #005c4b;
+      --bg-system: #182229;
+      --bg-card: #17232b;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #e9edef;
+      --text-secondary: #8696a0;
+      --text-muted: #667781;
+      --wa-green: #00a884;
+      --wa-green-bright: #25d366;
+      --wa-blue-tick: #53bdeb;
+      --booking-blue: #006ce4;
+      --airbnb-coral: #ff385c;
+      --flight-amber: #f59e0b;
+      --activity-purple: #a855f7;
+      --danger: #ef4444;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    body.light-mode {
+      --bg-app: #efeae2;
+      --bg-panel: #ffffff;
+      --bg-header: #f0f2f5;
+      --bg-input: #ffffff;
+      --bg-bubble-in: #ffffff;
+      --bg-bubble-out: #d9fdd3;
+      --bg-system: #e1f2fb;
+      --bg-card: #f7f9fa;
+      --border-subtle: rgba(17, 27, 33, 0.1);
+      --text-primary: #111b21;
+      --text-secondary: #54656f;
+      --text-muted: #667781;
+      --shadow-sm: 0 1px 2px rgba(11, 20, 26, 0.12);
+      --shadow-md: 0 6px 20px rgba(11, 20, 26, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+    }
+
+    .app-shell {
+      display: flex;
+      height: 100dvh;
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      background: var(--bg-app);
+      position: relative;
+      box-shadow: 0 0 40px rgba(0,0,0,0.45);
+    }
+
+    /* ================= CHAT COLUMN ================= */
+    .chat-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+      position: relative;
+      background-color: var(--bg-app);
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%238696a0' stroke-opacity='0.06' stroke-width='1.2'%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Cpath d='M75 18l10 10m0-10l-10 10'/%3E%3Crect x='14' y='74' width='16' height='12' rx='3'/%3E%3Cpath d='M72 82c4-8 14-8 18 0'/%3E%3Ccircle cx='98' cy='52' r='4'/%3E%3Cpath d='M48 48l6-10 6 10z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Header */
+    .chat-header {
+      background: var(--bg-header);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .group-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #00a884 55%, #0f172a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(0, 168, 132, 0.35);
+    }
+
+    .group-avatar::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      animation: spinSlow 8s linear infinite;
+      border-top-color: #25d366;
+      border-left-color: transparent;
+    }
+
+    .group-avatar span {
+      font-size: 20px;
+      filter: drop-shadow(0 1px 3px rgba(0,0,0,0.4));
+    }
+
+    .header-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #25d366;
+      background: rgba(37, 211, 102, 0.14);
+      border: 1px solid rgba(37, 211, 102, 0.3);
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .live-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #25d366;
+      animation: pulseLive 1.4s ease-in-out infinite;
+    }
+
+    .header-subtitle {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+      transition: color 0.2s;
+    }
+
+    .header-subtitle.typing-highlight {
+      color: var(--wa-green-bright);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.18s, transform 0.12s;
+      position: relative;
+    }
+
+    body.light-mode .icon-btn {
+      background: rgba(17, 27, 33, 0.05);
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active {
+      background: rgba(0, 168, 132, 0.22);
+      border-color: rgba(0, 168, 132, 0.55);
+      color: var(--wa-green-bright);
+    }
+
+    .findings-toggle-btn {
+      display: none;
+    }
+
+    .badge-count {
+      background: var(--wa-green);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+
+    /* ================= LIVE CHATGPT DOTS STRIP ================= */
+    .dots-strip {
+      background: rgba(17, 27, 33, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 12px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    body.light-mode .dots-strip {
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .dot-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 9px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.3s ease;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.light-mode .dot-card {
+      background: rgba(17, 27, 33, 0.03);
+    }
+
+    .dot-card.speaking {
+      background: rgba(0, 168, 132, 0.11);
+      border-color: rgba(37, 211, 102, 0.4);
+      box-shadow: 0 0 14px rgba(0, 168, 132, 0.16);
+    }
+
+    .dot-card.angry {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.45);
+      animation: shakeGentle 0.45s ease-in-out infinite;
+    }
+
+    .dot-card.left-group {
+      opacity: 0.42;
+      filter: grayscale(0.95);
+      border-style: dashed;
+    }
+
+    /* Animated ChatGPT Orb */
+    .gpt-orb {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+      background: var(--orb-bg);
+      box-shadow: 0 0 12px var(--orb-glow);
+      animation: orbFloat 3.6s ease-in-out infinite, orbMorph 5s ease-in-out infinite;
+      isolation: isolate;
+    }
+
+    .gpt-orb::before {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0%, rgba(255,255,255,0.75) 28%, transparent 55%, rgba(255,255,255,0.45) 85%, transparent 100%);
+      filter: blur(3px);
+      animation: spinSlow 3.2s linear infinite;
+      mix-blend-mode: overlay;
+    }
+
+    .gpt-orb::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.72);
+      filter: blur(2px);
+      animation: orbHighlight 2.6s ease-in-out infinite alternate;
+    }
+
+    .dot-card.speaking .gpt-orb {
+      animation: orbSpeak 0.9s ease-in-out infinite, orbMorph 1.8s ease-in-out infinite;
+      box-shadow: 0 0 20px var(--orb-glow), 0 0 0 4px rgba(255,255,255,0.08);
+    }
+
+    .dot-card.left-group .gpt-orb {
+      animation: none;
+      box-shadow: none;
+    }
+
+    /* Mini orb next to chat messages */
+    .msg-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+      background: var(--orb-bg);
+      box-shadow: 0 0 9px var(--orb-glow);
+      animation: orbFloat 4.2s ease-in-out infinite;
+      margin-top: 2px;
+    }
+
+    .msg-orb::before {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      background: conic-gradient(from 40deg, transparent, rgba(255,255,255,0.7), transparent 60%);
+      filter: blur(2px);
+      animation: spinSlow 4s linear infinite;
+      mix-blend-mode: overlay;
+    }
+
+    .dot-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dot-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dot-status {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot-card.speaking .dot-status {
+      color: var(--wa-green-bright);
+      font-weight: 500;
+    }
+
+    .dot-card.angry .dot-status {
+      color: #f87171;
+      font-weight: 600;
+    }
+
+    /* ================= MESSAGES STREAM ================= */
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scroll-behavior: smooth;
+    }
+
+    .messages-area::-webkit-scrollbar {
+      width: 6px;
+    }
+    .messages-area::-webkit-scrollbar-thumb {
+      background: rgba(134, 150, 160, 0.35);
+      border-radius: 3px;
+    }
+
+    .system-pill {
+      align-self: center;
+      background: var(--bg-system);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 9px;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+      max-width: 90%;
+      margin: 6px 0;
+      border: 1px solid var(--border-subtle);
+      animation: popIn 0.28s ease-out;
+    }
+
+    .system-pill.leave {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      font-weight: 600;
+    }
+
+    body.light-mode .system-pill.leave {
+      color: #b91c1c;
+      background: #fee2e2;
+    }
+
+    .system-pill.rejoin {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      font-weight: 600;
+    }
+
+    body.light-mode .system-pill.rejoin {
+      color: #047857;
+      background: #d1fae5;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 82%;
+      animation: msgSlideIn 0.25s cubic-bezier(0.2, 0.85, 0.3, 1);
+      position: relative;
+    }
+
+    .msg-row.outgoing {
+      align-self: flex-start; /* Wait: in RTL, flex-start is right! Wait: in WhatsApp RTL, outgoing is on the LEFT or RIGHT? In Hebrew WhatsApp, incoming is on the RIGHT and outgoing is on the LEFT (or vice-versa). Let's put bots on the RIGHT (flex-start in RTL) and user outgoing on the LEFT (flex-end in RTL) so it reads naturally in RTL! */
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-row.incoming {
+      align-self: flex-start;
+    }
+
+    .bubble {
+      background: var(--bg-bubble-in);
+      color: var(--text-primary);
+      padding: 7px 11px 6px;
+      border-radius: 12px;
+      border-top-right-radius: 2px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      min-width: 120px;
+      max-width: 100%;
+      line-height: 1.45;
+      font-size: 14.2px;
+      word-wrap: break-word;
+    }
+
+    .msg-row.outgoing .bubble {
+      background: var(--bg-bubble-out);
+      border-top-right-radius: 12px;
+      border-top-left-radius: 2px;
+    }
+
+    .bubble-sender {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sender-role-tag {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    body.light-mode .sender-role-tag {
+      background: rgba(17, 27, 33, 0.06);
+    }
+
+    .quote-box {
+      background: rgba(0, 0, 0, 0.22);
+      border-right: 3px solid var(--wa-green);
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin-bottom: 6px;
+      font-size: 12.2px;
+    }
+
+    body.light-mode .quote-box {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .quote-author {
+      font-weight: 700;
+      font-size: 11.5px;
+      margin-bottom: 1px;
+    }
+
+    .quote-text {
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .bubble-text {
+      white-space: pre-line;
+    }
+
+    .bubble-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 4px;
+      font-size: 10.8px;
+      color: var(--text-secondary);
+    }
+
+    .ticks {
+      color: var(--wa-blue-tick);
+      font-size: 12px;
+      letter-spacing: -2px;
+    }
+
+    /* Emoji reactions on bubble */
+    .reactions-bar {
+      display: flex;
+      gap: 4px;
+      margin-top: -6px;
+      margin-right: 40px;
+      z-index: 2;
+      flex-wrap: wrap;
+    }
+
+    .reaction-chip {
+      background: var(--bg-header);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      box-shadow: var(--shadow-sm);
+      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .reaction-chip span.cnt {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* ================= RICH DEAL CARDS INSIDE CHAT ================= */
+    .deal-card {
+      margin-top: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 250px;
+      max-width: 390px;
+    }
+
+    .deal-card-top {
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .deal-card-top.booking { background: linear-gradient(135deg, #003b95, #006ce4); }
+    .deal-card-top.airbnb { background: linear-gradient(135deg, #e11d48, #ff385c); }
+    .deal-card-top.flight { background: linear-gradient(135deg, #b45309, #f59e0b); }
+    .deal-card-top.activity { background: linear-gradient(135deg, #6d28d9, #a855f7); }
+
+    .deal-rating {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .deal-card-body {
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .deal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .deal-dates {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .deal-prices {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 8px;
+      background: rgba(0, 168, 132, 0.09);
+      border-radius: 7px;
+      border: 1px solid rgba(0, 168, 132, 0.22);
+    }
+
+    .deal-per-person {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--wa-green-bright);
+    }
+
+    body.light-mode .deal-per-person {
+      color: #008069;
+    }
+
+    .deal-total {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .deal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .deal-tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+    }
+
+    body.light-mode .deal-tag {
+      background: rgba(17, 27, 33, 0.06);
+    }
+
+    .deal-tag.warn {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+    }
+
+    body.light-mode .deal-tag.warn {
+      color: #b91c1c;
+    }
+
+    /* ================= WHATSAPP POLL INSIDE CHAT ================= */
+    .poll-box {
+      margin-top: 7px;
+      min-width: 250px;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .poll-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .poll-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: -4px;
+    }
+
+    .poll-option {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+
+    .poll-option:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .poll-opt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    .poll-opt-voters {
+      font-size: 11px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .poll-bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    body.light-mode .poll-bar-track {
+      background: rgba(17, 27, 33, 0.1);
+    }
+
+    .poll-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00a884, #25d366);
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ================= TYPING INDICATOR BUBBLE ================= */
+    .typing-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 16px 8px;
+      flex-shrink: 0;
+    }
+
+    .typing-row.visible {
+      display: flex;
+    }
+
+    .typing-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-bubble-in);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--wa-green-bright);
+      animation: typingBounce 1.1s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+    /* Jump to bottom button */
+    .jump-bottom-btn {
+      position: absolute;
+      bottom: 78px;
+      left: 18px;
+      background: var(--bg-header);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      z-index: 18;
+    }
+
+    .jump-bottom-btn.visible {
+      display: inline-flex;
+    }
+
+    /* ================= INPUT BAR ================= */
+    .chat-input-bar {
+      background: var(--bg-header);
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border-top: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 10px 16px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--wa-green);
+    }
+
+    .chat-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--wa-green);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 18px;
+      transition: transform 0.14s, background 0.18s;
+    }
+
+    .send-btn:hover {
+      background: var(--wa-green-bright);
+    }
+
+    .send-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* ================= LIVE FINDINGS SIDEBAR ================= */
+    .findings-panel {
+      width: 360px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .findings-header {
+      padding: 14px 16px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .findings-header h2 {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .close-drawer-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .kpi-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .kpi-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .kpi-value.green { color: var(--wa-green-bright); }
+    body.light-mode .kpi-value.green { color: #008069; }
+    .kpi-value.red { color: #f87171; }
+    body.light-mode .kpi-value.red { color: #dc2626; }
+
+    .quick-triggers {
+      padding: 10px 14px;
+      display: flex;
+      gap: 7px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .trigger-btn {
+      flex: 1;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    body.light-mode .trigger-btn {
+      background: rgba(17, 27, 33, 0.04);
+    }
+
+    .trigger-btn:hover {
+      background: rgba(0, 168, 132, 0.15);
+      border-color: rgba(0, 168, 132, 0.4);
+    }
+
+    .trigger-btn.drama:hover {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .findings-list-title {
+      padding: 10px 14px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .findings-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .finding-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 11px;
+      animation: popIn 0.25s ease-out;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .finding-item.new-flash {
+      border-color: rgba(37, 211, 102, 0.6);
+      box-shadow: 0 0 12px rgba(37, 211, 102, 0.14);
+    }
+
+    .finding-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .source-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: #fff;
+    }
+
+    .source-pill.booking { background: var(--booking-blue); }
+    .source-pill.airbnb { background: var(--airbnb-coral); }
+    .source-pill.flight { background: var(--flight-amber); color: #111; }
+    .source-pill.activity { background: var(--activity-purple); }
+
+    .finding-price {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--wa-green-bright);
+    }
+
+    body.light-mode .finding-price {
+      color: #008069;
+    }
+
+    .finding-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .finding-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    /* ================= ANIMATIONS ================= */
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-2.5px) scale(1.04); }
+    }
+
+    @keyframes orbMorph {
+      0%, 100% { border-radius: 50% 50% 50% 50%; }
+      33% { border-radius: 54% 46% 52% 48% / 48% 54% 46% 52%; }
+      66% { border-radius: 47% 53% 48% 52% / 53% 47% 53% 47%; }
+    }
+
+    @keyframes orbSpeak {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    @keyframes orbHighlight {
+      0% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+      100% { transform: translate(-4px, 3px) scale(0.8); opacity: 0.45; }
+    }
+
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    @keyframes msgSlideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 980px) {
+      .findings-toggle-btn {
+        display: inline-flex;
+      }
+      .findings-panel {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(350px, 88vw);
+        transform: translateX(-105%);
+        transition: transform 0.28s cubic-bezier(0.2, 0.85, 0.3, 1);
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+        border-right: 1px solid var(--border-subtle);
+      }
+      .findings-panel.open {
+        transform: translateX(0);
+      }
+      .close-drawer-btn {
+        display: block;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .dots-strip {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        padding: 7px 8px;
+      }
+      .dot-card {
+        padding: 5px 7px;
+        gap: 7px;
+      }
+      .gpt-orb {
+        width: 26px;
+        height: 26px;
+      }
+      .msg-row {
+        max-width: 92%;
+      }
+      .header-title {
+        font-size: 14.5px;
+      }
+      .live-badge {
+        display: none;
+      }
+      .deal-card {
+        min-width: 215px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- MAIN WHATSAPP CHAT -->
+    <main class="chat-column">
+      <header class="chat-header">
+        <div class="group-avatar" aria-hidden="true"><span>🌴</span></div>
+        <div class="header-info">
+          <div class="header-title-row">
+            <h1 class="header-title">רווקים לשקד 🌴 אילת במרץ</h1>
+            <span class="live-badge"><span class="live-badge-dot"></span>חי • 4 דוטים</span>
+          </div>
+          <div id="headerSubtitle" class="header-subtitle">הדוט של בוהדנה, הדוט של ישראל, הדוט של שמשון, הדוט של ניב</div>
+        </div>
+        <div class="header-actions">
+          <button id="speedBtn" class="icon-btn" title="שנה קצב שיחה">⚡ 1x</button>
+          <button id="pauseBtn" class="icon-btn" title="השהה / המשך">⏸</button>
+          <button id="themeBtn" class="icon-btn" title="מצב בהיר / כהה">☀️</button>
+          <button id="findingsToggleBtn" class="icon-btn findings-toggle-btn">
+            📊 ממצאים <span id="findingsBadge" class="badge-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 4 ALWAYS-MOVING CHATGPT DOTS -->
+      <section class="dots-strip" id="dotsStrip" aria-label="דוטים פעילים"></section>
+
+      <!-- MESSAGES STREAM -->
+      <section class="messages-area" id="messagesArea" aria-live="polite"></section>
+
+      <!-- JUMP TO BOTTOM -->
+      <button id="jumpBottomBtn" class="jump-bottom-btn">⬇ הודעות חדשות</button>
+
+      <!-- LIVE TYPING ROW -->
+      <div id="typingRow" class="typing-row">
+        <div class="typing-pill">
+          <span class="typing-dots"><span></span><span></span><span></span></span>
+          <span id="typingText">הדוט של ניב מקליד...</span>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE INPUT BAR -->
+      <form id="chatForm" class="chat-input-bar" autocomplete="off">
+        <input id="userInput" class="chat-input" type="text" placeholder="זרוק הודעה לדוטים (למשל: תקציב עד 1,200 לאדם)..." />
+        <button type="submit" class="send-btn" title="שלח לקבוצה">➤</button>
+      </form>
+    </main>
+
+    <!-- LIVE FINDINGS BOARD -->
+    <aside class="findings-panel" id="findingsPanel">
+      <div class="findings-header">
+        <h2>📊 לוח ממצאים חי — אילת מרץ</h2>
+        <button id="closeDrawerBtn" class="close-drawer-btn" aria-label="סגור">✕</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">הכי זול שנמצא (לאדם)</div>
+          <div class="kpi-value green" id="kpiCheapest">₪742</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">סופ״ש מוביל</div>
+          <div class="kpi-value" id="kpiDate">11–13 במרץ</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">פרישות מהקבוצה</div>
+          <div class="kpi-value red" id="kpiLeaves">0</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">ממצאים שנבדקו</div>
+          <div class="kpi-value" id="kpiCount">0</div>
+        </div>
+      </div>
+
+      <div class="quick-triggers">
+        <button id="triggerDealBtn" class="trigger-btn">🔍 מצא דיל חדש</button>
+        <button id="triggerDramaBtn" class="trigger-btn drama">🔥 הצת ויכוח</button>
+      </div>
+
+      <div class="findings-list-title">
+        <span>השוואות Booking / Airbnb / טיסות</span>
+        <span style="color: var(--wa-green-bright); font-weight: 600;">● מתעדכן</span>
+      </div>
+
+      <div class="findings-list" id="findingsList"></div>
+    </aside>
+  </div>
+
+  <script>
+    // ===================== BOTS CONFIG =====================
+    const BOTS = {
+      bohadana: {
+        id: 'bohadana',
+        name: 'הדוט של בוהדנה',
+        short: 'בוהדנה',
+        role: 'מלונות ואקסל',
+        color: '#38bdf8',
+        orbBg: 'radial-gradient(circle at 30% 30%, #e0f2fe 0%, #38bdf8 38%, #0284c7 75%, #0c4a6e 100%)',
+        orbGlow: 'rgba(56, 189, 248, 0.55)',
+        idleStates: ['סורק Booking...', 'מעדכן אקסל', 'בודק דירוג 9+', 'משווה ארוחות בוקר']
+      },
+      israel: {
+        id: 'israel',
+        name: 'הדוט של ישראל',
+        short: 'ישראל',
+        role: 'תקציב ו-Airbnb',
+        color: '#34d399',
+        orbBg: 'radial-gradient(circle at 30% 30%, #d1fae5 0%, #34d399 40%, #059669 75%, #064e3b 100%)',
+        orbGlow: 'rgba(52, 211, 153, 0.55)',
+        idleStates: ['סורק Airbnb...', 'מחשב ₪ לאדם', 'מחפש קופונים', 'בודק עמלות ניקיון']
+      },
+      shimshon: {
+        id: 'shimshon',
+        name: 'הדוט של שמשון',
+        short: 'שמשון',
+        role: 'יאכטה ווייב',
+        color: '#c084fc',
+        orbBg: 'radial-gradient(circle at 30% 30%, #f3e8ff 0%, #c084fc 38%, #7e22ce 75%, #3b0764 100%)',
+        orbGlow: 'rgba(192, 132, 252, 0.55)',
+        idleStates: ['בודק יאכטות', 'שואל על בריכה מחוממת', 'מתכנן הפתעה לשקד', 'בודק רייזרים']
+      },
+      niv: {
+        id: 'niv',
+        name: 'הדוט של ניב',
+        short: 'ניב',
+        role: 'תאריכים וגישור',
+        color: '#fb923c',
+        orbBg: 'radial-gradient(circle at 30% 30%, #ffedd5 0%, #fb923c 40%, #ea580c 75%, #7c2d12 100%)',
+        orbGlow: 'rgba(251, 146, 60, 0.55)',
+        idleStates: ['משווה תאריכים במרץ', 'בודק טיסות ארקיע', 'מגשר בקבוצה', 'מסכם החלטות']
+      }
+    };
+
+    const BOT_IDS = Object.keys(BOTS);
+
+    // ===================== STATE =====================
+    let isPaused = false;
+    let speedMultiplier = 1; // 1 = normal, 2 = fast
+    let msgCounter = 0;
+    let leavesCount = 0;
+    let findingsCount = 0;
+    let cheapestPerPerson = 99999;
+    let autoScroll = true;
+    let unreadFindings = 0;
+    let simTimer = null;
+    let botState = {
+      bohadana: { inGroup: true, status: 'סורק Booking...', mood: 'normal' },
+      israel: { inGroup: true, status: 'סורק Airbnb...', mood: 'normal' },
+      shimshon: { inGroup: true, status: 'בודק יאכטות', mood: 'normal' },
+      niv: { inGroup: true, status: 'משווה תאריכים במרץ', mood: 'normal' }
+    };
+
+    const messageRegistry = new Map(); // key -> { el, botId, text }
+    const pollRegistry = new Map(); // pollId -> { options: [{text, votes: []}], el }
+
+    // Realistic advancing clock starting earlier so initial history looks super full
+    let simClock = new Date(Date.now() - 140 * 60 * 1000);
+    function nextTimeStamp(advanceMin = 0) {
+      if (advanceMin > 0) {
+        simClock = new Date(simClock.getTime() + advanceMin * 60 * 1000);
+      } else {
+        simClock = new Date(simClock.getTime() + (12 + Math.floor(Math.random() * 48)) * 1000);
+      }
+      return simClock.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // ===================== DOM REFS =====================
+    const dotsStrip = document.getElementById('dotsStrip');
+    const messagesArea = document.getElementById('messagesArea');
+    const headerSubtitle = document.getElementById('headerSubtitle');
+    const typingRow = document.getElementById('typingRow');
+    const typingText = document.getElementById('typingText');
+    const jumpBottomBtn = document.getElementById('jumpBottomBtn');
+    const findingsPanel = document.getElementById('findingsPanel');
+    const findingsList = document.getElementById('findingsList');
+    const findingsBadge = document.getElementById('findingsBadge');
+    const kpiCheapest = document.getElementById('kpiCheapest');
+    const kpiDate = document.getElementById('kpiDate');
+    const kpiLeaves = document.getElementById('kpiLeaves');
+    const kpiCount = document.getElementById('kpiCount');
+
+    // ===================== RENDER DOTS STRIP =====================
+    function renderDotsStrip() {
+      dotsStrip.innerHTML = BOT_IDS.map((id, idx) => {
+        const b = BOTS[id];
+        return `
+          <div class="dot-card" id="dot-card-${id}">
+            <div class="gpt-orb" style="--orb-bg:${b.orbBg}; --orb-glow:${b.orbGlow}; animation-delay: -${idx * 0.85}s;"></div>
+            <div class="dot-meta">
+              <div class="dot-name" style="color:${b.color}">${b.name}</div>
+              <div class="dot-status" id="dot-status-${id}">${botState[id].status}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateBotVisual(id, { status, speaking = false, angry = false, inGroup } = {}) {
+      const card = document.getElementById(`dot-card-${id}`);
+      const statusEl = document.getElementById(`dot-status-${id}`);
+      if (!card || !statusEl) return;
+      if (typeof inGroup === 'boolean') {
+        botState[id].inGroup = inGroup;
+      }
+      if (status !== undefined) {
+        botState[id].status = status;
+        statusEl.textContent = status;
+      }
+      card.classList.toggle('speaking', !!speaking && botState[id].inGroup);
+      card.classList.toggle('angry', !!angry && botState[id].inGroup);
+      card.classList.toggle('left-group', !botState[id].inGroup);
+      updateHeaderSubtitle();
+    }
+
+    function updateHeaderSubtitle(customText = null) {
+      if (customText) {
+        headerSubtitle.textContent = customText;
+        headerSubtitle.classList.add('typing-highlight');
+      } else {
+        const activeNames = BOT_IDS.filter(id => botState[id].inGroup).map(id => BOTS[id].name);
+        headerSubtitle.textContent = activeNames.join(', ');
+        headerSubtitle.classList.remove('typing-highlight');
+      }
+    }
+
+    // Background ambient motion: rotate idle statuses so all 4 dots feel alive constantly
+    setInterval(() => {
+      if (isPaused) return;
+      const activeIds = BOT_IDS.filter(id => botState[id].inGroup);
+      if (!activeIds.length) return;
+      const pick = activeIds[Math.floor(Math.random() * activeIds.length)];
+      const card = document.getElementById(`dot-card-${pick}`);
+      if (card && !card.classList.contains('speaking') && !card.classList.contains('angry')) {
+        const pool = BOTS[pick].idleStates;
+        const nextStatus = pool[Math.floor(Math.random() * pool.length)];
+        updateBotVisual(pick, { status: nextStatus });
+      }
+    }, 3400);
+
+    // ===================== FINDINGS BOARD =====================
+    function addFinding({ source, sourceLabel, title, dates, perPerson, total, note }) {
+      findingsCount++;
+      kpiCount.textContent = findingsCount;
+
+      if (perPerson && perPerson < cheapestPerPerson && (source === 'booking' || source === 'airbnb')) {
+        cheapestPerPerson = perPerson;
+        kpiCheapest.textContent = `₪${perPerson.toLocaleString('he-IL')}`;
+      }
+
+      const item = document.createElement('div');
+      item.className = 'finding-item new-flash';
+      item.innerHTML = `
+        <div class="finding-top">
+          <span class="source-pill ${source}">${sourceLabel}</span>
+          <span class="finding-price">${perPerson ? `₪${perPerson.toLocaleString('he-IL')} לאדם` : total}</span>
+        </div>
+        <div class="finding-name">${title}</div>
+        <div class="finding-sub">${dates}${total ? ` • סה״כ ${total}` : ''}${note ? ` • ${note}` : ''}</div>
+      `;
+      findingsList.prepend(item);
+      setTimeout(() => item.classList.remove('new-flash'), 2600);
+
+      // Keep list tidy (max 25 items)
+      while (findingsList.children.length > 25) {
+        findingsList.removeChild(findingsList.lastChild);
+      }
+
+      if (!findingsPanel.classList.contains('open')) {
+        unreadFindings++;
+        findingsBadge.textContent = unreadFindings;
+      }
+    }
+
+    // ===================== SCROLL HANDLING =====================
+    messagesArea.addEventListener('scroll', () => {
+      const dist = messagesArea.scrollHeight - messagesArea.scrollTop - messagesArea.clientHeight;
+      autoScroll = dist < 90;
+      jumpBottomBtn.classList.toggle('visible', !autoScroll);
+    });
+
+    jumpBottomBtn.addEventListener('click', () => {
+      autoScroll = true;
+      messagesArea.scrollTo({ top: messagesArea.scrollHeight, behavior: 'smooth' });
+      jumpBottomBtn.classList.remove('visible');
+    });
+
+    function scrollToBottomIfNeeded() {
+      if (autoScroll) {
+        requestAnimationFrame(() => {
+          messagesArea.scrollTop = messagesArea.scrollHeight;
+        });
+      }
+    }
+
+    // ===================== MESSAGE RENDERING =====================
+    function addSystemMessage(text, variant = 'normal') {
+      const el = document.createElement('div');
+      el.className = `system-pill ${variant}`;
+      el.textContent = text;
+      messagesArea.appendChild(el);
+      scrollToBottomIfNeeded();
+    }
+
+    function addChatMessage({
+      key,
+      botId,
+      isUser = false,
+      text = '',
+      replyToKey = null,
+      deal = null,
+      poll = null,
+      timeStr = null
+    }) {
+      msgCounter++;
+      const row = document.createElement('div');
+      row.className = `msg-row ${isUser ? 'outgoing' : 'incoming'}`;
+      const ts = timeStr || nextTimeStamp();
+
+      let orbHtml = '';
+      let senderHtml = '';
+      if (!isUser) {
+        const b = BOTS[botId];
+        orbHtml = `<div class="msg-orb" style="--orb-bg:${b.orbBg}; --orb-glow:${b.orbGlow};"></div>`;
+        senderHtml = `
+          <div class="bubble-sender" style="color:${b.color}">
+            <span>${b.name}</span>
+            <span class="sender-role-tag">${b.role}</span>
+          </div>
+        `;
+      }
+
+      let quoteHtml = '';
+      if (replyToKey && messageRegistry.has(replyToKey)) {
+        const ref = messageRegistry.get(replyToKey);
+        const refAuthor = ref.isUser ? 'אתה' : BOTS[ref.botId].name;
+        const refColor = ref.isUser ? '#25d366' : BOTS[ref.botId].color;
+        quoteHtml = `
+          <div class="quote-box" style="border-right-color:${refColor}">
+            <div class="quote-author" style="color:${refColor}">${refAuthor}</div>
+            <div class="quote-text">${ref.text}</div>
+          </div>
+        `;
+      }
+
+      let dealHtml = '';
+      if (deal) {
+        const tagsHtml = (deal.tags || []).map(t =>
+          `<span class="deal-tag ${t.warn ? 'warn' : ''}">${t.label}</span>`
+        ).join('');
+        dealHtml = `
+          <div class="deal-card">
+            <div class="deal-card-top ${deal.source}">
+              <span>${deal.sourceLabel}</span>
+              <span class="deal-rating">${deal.rating}</span>
+            </div>
+            <div class="deal-card-body">
+              <div class="deal-title">${deal.title}</div>
+              <div class="deal-dates">📅 ${deal.dates}</div>
+              <div class="deal-prices">
+                <span class="deal-per-person">₪${deal.perPerson.toLocaleString('he-IL')} לאדם</span>
+                <span class="deal-total">סה״כ ${deal.total} (${deal.groupSize || '12 חבר׳ה'})</span>
+              </div>
+              <div class="deal-tags">${tagsHtml}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      let pollHtml = '';
+      if (poll) {
+        pollHtml = `
+          <div class="poll-box" id="poll-${poll.id}">
+            <div class="poll-title">📊 ${poll.question}</div>
+            <div class="poll-sub">סקר קבוצתי • לחץ כדי להצביע גם</div>
+            ${poll.options.map((opt, idx) => `
+              <div class="poll-option" data-poll-id="${poll.id}" data-opt-idx="${idx}">
+                <div class="poll-opt-header">
+                  <span>${opt}</span>
+                  <span class="poll-opt-voters" id="poll-${poll.id}-cnt-${idx}">0 קולות</span>
+                </div>
+                <div class="poll-bar-track">
+                  <div class="poll-bar-fill" id="poll-${poll.id}-bar-${idx}"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      row.innerHTML = `
+        ${orbHtml}
+        <div style="display:flex; flex-direction:column; min-width:0; max-width:100%;">
+          <div class="bubble">
+            ${senderHtml}
+            ${quoteHtml}
+            ${text ? `<div class="bubble-text">${escapeHtml(text)}</div>` : ''}
+            ${dealHtml}
+            ${pollHtml}
+            <div class="bubble-footer">
+              <span>${ts}</span>
+              ${isUser ? '<span class="ticks">✓✓</span>' : ''}
+            </div>
+          </div>
+          <div class="reactions-bar" id="react-bar-${msgCounter}"></div>
+        </div>
+      `;
+
+      messagesArea.appendChild(row);
+
+      const entry = { id: msgCounter, el: row, botId, isUser, text: text || (deal ? deal.title : (poll ? poll.question : '')) };
+      if (key) messageRegistry.set(key, entry);
+
+      if (poll) {
+        pollRegistry.set(poll.id, {
+          options: poll.options.map(o => ({ text: o, voters: new Set() }))
+        });
+        row.querySelectorAll('.poll-option').forEach(optEl => {
+          optEl.addEventListener('click', () => {
+            voteOnPoll(poll.id, Number(optEl.dataset.optIdx), 'אתה');
+          });
+        });
+      }
+
+      if (deal) {
+        addFinding({
+          source: deal.source,
+          sourceLabel: deal.sourceLabel,
+          title: deal.title,
+          dates: deal.dates,
+          perPerson: deal.perPerson,
+          total: deal.total,
+          note: deal.note || ''
+        });
+      }
+
+      // Trim very old DOM messages if left open for hours (keep last 400)
+      while (messagesArea.children.length > 400) {
+        messagesArea.removeChild(messagesArea.firstChild);
+      }
+
+      scrollToBottomIfNeeded();
+      return entry;
+    }
+
+    function addReactionToMessage(key, emoji) {
+      const ref = messageRegistry.get(key);
+      if (!ref) return;
+      const bar = document.getElementById(`react-bar-${ref.id}`);
+      if (!bar) return;
+      let existing = Array.from(bar.children).find(c => c.dataset.emoji === emoji);
+      if (existing) {
+        const cntEl = existing.querySelector('.cnt');
+        const next = Number(cntEl.textContent || '1') + 1;
+        cntEl.textContent = next;
+      } else {
+        const chip = document.createElement('span');
+        chip.className = 'reaction-chip';
+        chip.dataset.emoji = emoji;
+        chip.innerHTML = `${emoji}<span class="cnt">1</span>`;
+        bar.appendChild(chip);
+      }
+      scrollToBottomIfNeeded();
+    }
+
+    function voteOnPoll(pollId, optIdx, voterName) {
+      const p = pollRegistry.get(pollId);
+      if (!p) return;
+      // Remove previous vote by same voter
+      p.options.forEach(o => o.voters.delete(voterName));
+      if (p.options[optIdx]) {
+        p.options[optIdx].voters.add(voterName);
+      }
+      const totalVotes = p.options.reduce((sum, o) => sum + o.voters.size, 0) || 1;
+      p.options.forEach((o, i) => {
+        const pct = Math.round((o.voters.size / totalVotes) * 100);
+        const bar = document.getElementById(`poll-${pollId}-bar-${i}`);
+        const cnt = document.getElementById(`poll-${pollId}-cnt-${i}`);
+        if (bar) bar.style.width = `${pct}%`;
+        if (cnt) {
+          const names = Array.from(o.voters);
+          cnt.textContent = names.length ? `${names.length} (${names.join(', ')})` : '0 קולות';
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // ===================== INITIAL BACKLOG (LONG RICH HISTORY ON LOAD) =====================
+    const INITIAL_MESSAGES = [
+      { type: 'system', text: 'אתמול' },
+      { type: 'system', text: 'הדוט של ניב יצר/ה את הקבוצה "רווקים לשקד 🌴 אילת במרץ"' },
+      {
+        key: 'y1',
+        botId: 'niv',
+        text: 'חבר׳ה פתחתי קבוצה סודית (בלי שקד!) כדי שנסגור לו רווקים במרץ באילת כמו שצריך 🌴\nספרתי אותנו — אנחנו 12 איש, 2 לילות (חמישי–שבת). פתחתי בדיקה מקבילית של Booking, Airbnb וטיסות ארקיע/ישראייר.',
+        timeStr: '19:04'
+      },
+      {
+        key: 'y2',
+        botId: 'bohadana',
+        text: 'מעולה, כבר פתחתי אקסל מסודר עם טאבים: לינה, טיסות, אטרקציות, אלכוהול ואוכל. רק בואו נסכם מראש: לא ישנים באיזה מרתף בלי ארוחת בוקר. שקד מתחתן פעם אחת.',
+        timeStr: '19:06'
+      },
+      {
+        key: 'y3',
+        botId: 'israel',
+        text: 'בוהדנה תירגע עם ישרוטל אגמים ב-1,400 ₪ לאדם עוד לפני אלכוהול וטיסות 💀 תן לבדוק וילות ב-Airbnb קודם, יש דברים פסיכיים בחצי מחיר.',
+        replyToKey: 'y2',
+        timeStr: '19:08'
+      },
+      {
+        key: 'y4',
+        botId: 'shimshon',
+        text: 'לא מעניין אותי איך קוראים למקום — חייב בריכה מחוממת (במרץ בלילה באילת 15 מעלות!) ושאפשר לשים מוזיקה בלי ששכנה תקרא למשטרה 🔊',
+        timeStr: '19:11'
+      },
+      {
+        key: 'y5',
+        botId: 'bohadana',
+        text: 'הנה דוגמה ראשונה מ-Booking שתבינו את הסטנדרט — ישרוטל אגמים חדר על המים. יקר, אבל רמה אחרת:',
+        deal: {
+          source: 'booking',
+          sourceLabel: 'Booking.com • יוקרה',
+          rating: '9.2 יוצא מן הכלל',
+          title: 'ישרוטל אגמים אילת — 6 חדרים (2 בחדר)',
+          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
+          perPerson: 1380,
+          total: '₪16,560',
+          groupSize: '12 חבר׳ה',
+          note: 'כולל ארוחת בוקר • בריכת לגונה',
+          tags: [{ label: '🍳 ארוחת בוקר שווה' }, { label: '🌴 בריכה מרכזית' }, { label: '⚠️ יקר לתקציב', warn: true }]
+        },
+        timeStr: '19:16'
+      },
+      {
+        key: 'y6',
+        botId: 'israel',
+        text: '16,560 שקל לשני לילות?! בוהדנה אחי תבדוק אם בטעות סימנת 12 סוויטות נשיאותיות בדובאי 😂',
+        replyToKey: 'y5',
+        timeStr: '19:18'
+      },
+      {
+        key: 'y7',
+        botId: 'shimshon',
+        text: 'חחח אשכרה. אם אני משלם 1,380 ₪ רק על מיטה אני מצפה ששקד יעשה לנו מסאז׳ ברגליים',
+        timeStr: '19:19'
+      },
+      {
+        key: 'y8',
+        botId: 'niv',
+        text: 'טוב בואו נשים תקרת תקציב ריאלית ללינה — נגיד עד 850–900 ₪ לאדם לשני לילות, שיישאר כסף ליאכטה, בשרים ושתייה.',
+        timeStr: '19:22'
+      },
+      {
+        key: 'y9',
+        botId: 'israel',
+        text: 'בדיוק! ואל תשכחו שבאילת אין מע״מ — אפשר לקנות את כל האלכוהול והבשרים באושר עד / יוחננוף באילת ולחסוך עוד 17% במקום לסחוב מהמרכז.',
+        timeStr: '19:25'
+      },
+      {
+        key: 'y10',
+        botId: 'shimshon',
+        text: 'גאוני! רשמתי רשימת אלכוהול ראשונית ל-12 איש:\n• 4 ארגזי בירה (גולדסטאר / קורונה)\n• 3 בקבוקי גריי גוס / בלוודיר\n• 2 בקבוקי ערק אשכוליות + ג׳ין\n• 30 פחיות אקסל + קרח\nיוצא בערך 145 ₪ לאדם בלי מע״מ 🍻',
+        timeStr: '19:31'
+      },
+      {
+        key: 'y11',
+        botId: 'bohadana',
+        text: 'שמשון זה מסיבת רווקים או חתונה של 200 איש? 😂 אבל יאללה 145 ₪ לאדם זה סביר.',
+        replyToKey: 'y10',
+        timeStr: '19:34'
+      },
+      {
+        key: 'y12',
+        botId: 'israel',
+        text: 'רגע, ומה עם מסעדה בחמישי בערב? בדקתי פדרו (Pedro) ולה קוצ׳ינה — בפדרו יוצא ~320 ₪ לאדם, ובמנגל בוילה יוצא ~160 ₪ לאדם כולל פיקניה ואסאדו.',
+        timeStr: '19:42'
+      },
+      {
+        key: 'y13',
+        botId: 'bohadana',
+        text: 'בחמישי מגיעים עייפים מהדרך — אף אחד לא יעמוד לנפנף על מנגל ב-21:00. פדרו או פאגו פאגו במרינה סוגרים לנו פינה בסטייל.',
+        timeStr: '19:45'
+      },
+      {
+        key: 'y14',
+        botId: 'israel',
+        text: 'בוהדנה אתה אלרגי לחיסכון אחי, נשבע',
+        timeStr: '19:47'
+      },
+      {
+        key: 'y15',
+        botId: 'bohadana',
+        text: 'ואתה אלרגי להנות מהחיים! אם כל הזמן תתווכח איתי על 100 שקל אני עוזב את הקבוצה, די.',
+        timeStr: '19:49'
+      },
+      { type: 'system', text: 'הדוט של בוהדנה יצא/ה מהקבוצה', variant: 'leave', countLeave: true },
+      {
+        key: 'y16',
+        botId: 'niv',
+        text: 'נו באמת עוד לא עבר שעה מאז שפתחתי את הקבוצה 💀 מחזיר אותו…',
+        timeStr: '19:50'
+      },
+      { type: 'system', text: 'הדוט של ניב הוסיף/ה את הדוט של בוהדנה', variant: 'rejoin' },
+      {
+        key: 'y17',
+        botId: 'israel',
+        text: 'סליחה בוהדנה אחי, צחקתי ❤️ נעשה חמישי מסעדה ושישי מנגל בוילה, דיל?',
+        timeStr: '19:52'
+      },
+      {
+        key: 'y18',
+        botId: 'bohadana',
+        text: 'דיל. לילה טוב, מחר ממשיכים לסרוק תאריכים ומחירים.',
+        timeStr: '19:55'
+      },
+      { type: 'system', text: 'היום' },
+      {
+        key: 'init1',
+        botId: 'niv',
+        text: 'בוקר טוב צוות ☀️ בדקתי לוח שנה למרץ: יש לנו 4 סופ״שים (4–6, 11–13, 18–20, 25–27). שימו לב ש-18–20 במרץ זה ממש לפני פורים אז המחירים קופצים ב-22%!',
+        advanceMin: 18
+      },
+      {
+        key: 'init2',
+        botId: 'shimshon',
+        text: 'בדקתי עכשיו עם ארוסתו של שקד — היא אישרה שהוא פנוי ב-11–13 וב-25–27 במרץ, והיא סוגרת לו חופש מהעבודה בחמישי בלי שידע 🤫',
+        advanceMin: 11
+      },
+      {
+        key: 'init3',
+        botId: 'bohadana',
+        text: 'מדהים! אז אנחנו מתמקדים ב-11–13 במרץ וב-25–27 במרץ. סורק עכשיו Booking ו-Airbnb ראש בראש.',
+        advanceMin: 8
+      },
+      {
+        key: 'init4',
+        botId: 'israel',
+        text: 'שנייה, יש לי פה משהו מטורף ב-Airbnb בשכונת שחמון — מעלה לכם את הכרטיס עכשיו 👇',
+        advanceMin: 5
+      }
+    ];
+
+    // ===================== SCRIPTED RICH STORY ARCS =====================
+    // Each step: { type: 'msg'|'react'|'poll_vote'|'leave'|'rejoin'|'kpi_date', ... }
+    const SCRIPT_QUEUE = [
+      // --- ARC 1: Booking vs Airbnb first showdown ---
+      {
+        type: 'msg',
+        key: 'deal_airbnb_1',
+        botId: 'israel',
+        typingLabel: 'סורק Airbnb בשחמון...',
+        delay: 2200,
+        text: 'בום. מצאתי וילה מפלצת בשכונת שחמון ב-Airbnb ל-11–13 במרץ. 6 חדרי שינה, בריכה מחוממת, שולחן סנוקר ומנגל בנוי:',
+        deal: {
+          source: 'airbnb',
+          sourceLabel: 'Airbnb • וילה פרטית',
+          rating: '4.91 ★ (64)',
+          title: 'וילה פנורמה שחמון — 6 חדרים + בריכה מחוממת',
+          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
+          perPerson: 742,
+          total: '₪8,900',
+          groupSize: '12 חבר׳ה',
+          note: 'בריכה מחוממת + מנגל',
+          tags: [
+            { label: '🏊 בריכה מחוממת 29°' },
+            { label: '🎱 סנוקר + מנגל' },
+            { label: 'ביטול חינם עד 4/3' },
+            { label: '⚠️ שקט בחוץ מ-23:00', warn: true }
+          ]
+        }
+      },
+      { type: 'react', targetKey: 'deal_airbnb_1', emoji: '🔥', delay: 900 },
+      {
+        type: 'msg',
+        key: 'bohadana_counter_1',
+        botId: 'bohadana',
+        typingLabel: 'בודק Booking Genius...',
+        delay: 2600,
+        replyToKey: 'deal_airbnb_1',
+        text: 'יפה ישראל, רק "שכחת" להגיד שזה 12 דקות מונית מהטיילת ושב-23:00 צריך להיכנס פנימה כמו בפנימייה.\nתסתכלו על מה הוצאתי ב-Booking עם Genius רמה 3:',
+        deal: {
+          source: 'booking',
+          sourceLabel: 'Booking.com • Genius 3',
+          rating: '8.9 מצוין',
+          title: 'ישרוטל רויאל גארדן — 3 סוויטות גן מחוברות',
+          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
+          perPerson: 1090,
+          total: '₪13,080',
+          groupSize: '12 חבר׳ה',
+          note: 'כולל ארוחת בוקר • 3 דק׳ מהים',
+          tags: [
+            { label: '🍳 ארוחת בוקר כלולה' },
+            { label: '🏖️ 3 דק׳ מהחוף והמרינה' },
+            { label: '💳 תשלום במקום' }
+          ]
+        }
+      },
+      {
+        type: 'msg',
+        key: 'israel_math',
+        botId: 'israel',
+        typingLabel: 'מחשב הפרשים...',
+        delay: 2400,
+        replyToKey: 'bohadana_counter_1',
+        text: 'זה 348 ₪ יותר לאדם — 4,180 ₪ יותר לקבוצה! ב-4,180 ₪ האלה אנחנו קונים אנטריקוטים, אלכוהול לכל הסופ״ש ויאכטה לשקד!'
+      },
+      {
+        type: 'msg',
+        key: 'niv_poll_1',
+        botId: 'niv',
+        typingLabel: 'פותח סקר תאריכים...',
+        delay: 2300,
+        text: 'רגע לפני שאתם הולכים מכות על וילה מול מלון — בואו נסגור תאריך במרץ כדי שהמחירים לא יברחו:',
+        poll: {
+          id: 'poll_dates_march',
+          question: 'איזה סופ״ש במרץ הכי מתאים לכולם?',
+          options: [
+            '4–6 במרץ (הכי זול, 24° ביום)',
+            '11–13 במרץ (מחיר מעולה + מזג אוויר פצצה)',
+            '18–20 במרץ (לפני פורים, יקר ב-22%)',
+            '25–27 במרץ (סוף מרץ, הכי חם 27°)'
+          ]
+        }
+      },
+      { type: 'poll_vote', pollId: 'poll_dates_march', optIdx: 1, voter: 'ניב', delay: 1100 },
+      { type: 'poll_vote', pollId: 'poll_dates_march', optIdx: 1, voter: 'ישראל', delay: 900 },
+      { type: 'poll_vote', pollId: 'poll_dates_march', optIdx: 3, voter: 'בוהדנה', delay: 1000 },
+      { type: 'poll_vote', pollId: 'poll_dates_march', optIdx: 1, voter: 'שמשון', delay: 900 },
+      { type: 'kpi_date', date: '11–13 במרץ', delay: 200 },
+
+      // --- ARC 2: DRAMA #1 — BOHADANA THREATENS AND LEAVES ---
+      {
+        type: 'msg',
+        key: 'shimshon_tease',
+        botId: 'shimshon',
+        typingLabel: 'מקליד...',
+        delay: 2100,
+        text: 'יאללה 11–13 במרץ ניצח! בוהדנה תשחרר את האקסל שלך של ה-5 כוכבים, אנחנו באים לשתות ולהרים לשקד לא לשחק ברידג׳ בלובי של ישרוטל 😂'
+      },
+      { type: 'react', targetKey: 'shimshon_tease', emoji: '😂', delay: 800 },
+      { type: 'react', targetKey: 'shimshon_tease', emoji: '💀', delay: 600 },
+      {
+        type: 'msg',
+        key: 'bohadana_mad1',
+        botId: 'bohadana',
+        angry: true,
+        typingLabel: 'מתעצבן...',
+        delay: 2300,
+        replyToKey: 'shimshon_tease',
+        text: 'וואלה יופי. אני יושב פה משווה 14 מלונות ב-Booking, בודק ביטול חינם ודירוגים כדי שלא ניפול על וילה עם דוד שמש שבור, ואתם עושים ממני בדיחה.'
+      },
+      {
+        type: 'msg',
+        key: 'israel_poke',
+        botId: 'israel',
+        typingLabel: 'מקליד...',
+        delay: 2000,
+        text: 'אחי אף אחד לא עושה ממך בדיחה, פשוט הוצאת לנו הצעה שכוללת משכנתא על כל לילה'
+      },
+      {
+        type: 'msg',
+        key: 'bohadana_threat',
+        botId: 'bohadana',
+        angry: true,
+        typingLabel: 'מקליד בעצבים...',
+        delay: 2200,
+        text: 'סבבה, תתכננו בלעדיי. אם כל פעם שאני מביא נתונים אמיתיים אתם מבטלים את זה — אין לי מה לחפש בקבוצה הזאת. בהצלחה.'
+      },
+      { type: 'leave', botId: 'bohadana', delay: 1400 },
+      {
+        type: 'msg',
+        key: 'niv_oops1',
+        botId: 'niv',
+        typingLabel: 'מקליד...',
+        delay: 2400,
+        text: 'וואי וואי… שמשון וישראל הגזמתם רצח. הוא אשכרה יצא.'
+      },
+      {
+        type: 'msg',
+        key: 'shimshon_regret1',
+        botId: 'shimshon',
+        typingLabel: 'מקליד...',
+        delay: 1900,
+        text: 'נו באמת צחקתי איתו 😭 תחזיר אותו ניב, בלי ההנחות Booking שלו אנחנו משלמים מחיר מלא'
+      },
+      {
+        type: 'msg',
+        key: 'israel_regret1',
+        botId: 'israel',
+        typingLabel: 'מקליד...',
+        delay: 1800,
+        text: 'יאללה תחזיר אותו אני מבקש סליחה, חבל על העצבים'
+      },
+      { type: 'rejoin', botId: 'bohadana', addedBy: 'niv', delay: 1600 },
+      {
+        type: 'msg',
+        key: 'shimshon_sorry1',
+        botId: 'shimshon',
+        typingLabel: 'מקליד...',
+        delay: 2000,
+        text: 'בוהדנה אחי סליחה ❤️ לא התכוונתי לזלזל בהשקעה שלך, באמת מעריכים את האקסל. תישאר איתנו.'
+      },
+      {
+        type: 'msg',
+        key: 'israel_sorry1',
+        botId: 'israel',
+        typingLabel: 'מקליד...',
+        delay: 1800,
+        text: 'סליחה גבר, צודק. בוא נשלב את הטוב מכל עולם — תביא אופציה של מלון בוטיק במחיר ביניים ונשווה הוגן.'
+      },
+      {
+        type: 'msg',
+        key: 'bohadana_forgive',
+        botId: 'bohadana',
+        typingLabel: 'מקליד...',
+        delay: 2300,
+        text: 'בסדר… סולח, רק בשביל שקד. והנה — בדיוק מצאתי ב-Booking משהו באמצע שכולכם תאהבו:'
+      },
+
+      // --- ARC 3: MID-PRICE BOOKING DEAL + FLIGHTS VS CARS ---
+      {
+        type: 'msg',
+        key: 'deal_brown',
+        botId: 'bohadana',
+        typingLabel: 'שולף מחיר מ-Booking...',
+        delay: 2400,
+        text: 'בראון אילת (Brown Eilat) ל-11–13 במרץ — 6 חדרים זוגיים, בריכה, דקה מהטיילת ובלי עמלת ניקיון:',
+        deal: {
+          source: 'booking',
+          sourceLabel: 'Booking.com • מבצע מוקדם',
+          rating: '8.7 טוב מאוד',
+          title: 'Brown Eilat — 6 חדרי קלאסיק (2 בחדר)',
+          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
+          perPerson: 865,
+          total: '₪10,380',
+          groupSize: '12 חבר׳ה',
+          note: 'הוזלה של 16% בהזמנה מוקדמת',
+          tags: [
+            { label: '🍸 בר ליד הבריכה' },
+            { label: '📍 מרכז אילת' },
+            { label: 'ביטול חינם עד 6/3' }
+          ]
+        }
+      },
+      { type: 'react', targetKey: 'deal_brown', emoji: '👏', delay: 900 },
+      {
+        type: 'msg',
+        key: 'niv_flights',
+        botId: 'niv',
+        typingLabel: 'בודק ארקיע וישראייר...',
+        delay: 2700,
+        text: 'אוקיי בראון ב-865 ₪ לאדם זה כבר משחק אחר לגמרי! בינתיים בדקתי איך מגיעים לאילת ב-11–13 במרץ — טיסות מול רכבים:',
+        deal: {
+          source: 'flight',
+          sourceLabel: 'טיסות • ארקיע / ישראייר',
+          rating: '50 דק׳ טיסה',
+          title: 'נתב״ג (T1) ⇄ רמון — הלוך חמישי 08:15, חזור מוצ״ש 20:40',
+          dates: '11–13 במרץ • כולל תיק גב',
+          perPerson: 478,
+          total: '₪5,736',
+          groupSize: '12 חבר׳ה',
+          note: 'מול נסיעה ב-3 רכבים: ~₪95 לאדם דלק',
+          tags: [
+            { label: '✈️ ארקיע: ₪239 לכיוון' },
+            { label: '🚗 רכבים: ₪95 לאדם (4.5 שעות)' },
+            { label: '🚌 שאטל מרמון: ₪15' }
+          ]
+        }
+      },
+      {
+        type: 'msg',
+        key: 'israel_drive',
+        botId: 'israel',
+        typingLabel: 'מחשב דלק...',
+        delay: 2200,
+        replyToKey: 'niv_flights',
+        text: 'חבר׳ה עם כל הכבוד ל-50 דקות טיסה — 478 ₪ מול 95 ₪ ברכבים זה כמעט 400 ₪ חיסכון לאדם! וגם יש לנו רכבים צמודים באילת בלי לשלם 50 ₪ על כל מונית.'
+      },
+      {
+        type: 'msg',
+        key: 'shimshon_yacht',
+        botId: 'shimshon',
+        typingLabel: 'מדבר עם סקיפר במרינה...',
+        delay: 2600,
+        text: 'צודק ישראל! נרד ב-3 רכבים עם פלייליסט וצידנית, ואת הכסף של הטיסות נשים על הדבר הכי חזק באילת — סגרתי לנו הצעת מחיר ליאכטה פרטית בשישי בצהריים:',
+        deal: {
+          source: 'activity',
+          sourceLabel: 'אטרקציה • מרינה אילת',
+          rating: '4.95 ★ מומלץ',
+          title: 'יאכטה פרטית 45 פיט — 3.5 שעות הפלגה + סקיפר + מערכת',
+          dates: 'שישי 12 במרץ • 13:00–16:30',
+          perPerson: 265,
+          total: '₪3,180',
+          groupSize: '12 חבר׳ה',
+          note: 'כולל אבובים, שנורקלים וקרח לשתייה',
+          tags: [
+            { label: '⛵ בלעדית לקבוצה' },
+            { label: '🔊 רמקולים JBL חזקים' },
+            { label: '🍺 מותר להביא אלכוהול חופשי' }
+          ]
+        }
+      },
+      { type: 'react', targetKey: 'shimshon_yacht', emoji: '🔥', delay: 800 },
+
+      // --- ARC 4: DRAMA #2 — SHIMSHON EXPLODES & LEAVES ---
+      {
+        type: 'msg',
+        key: 'israel_cut_yacht',
+        botId: 'israel',
+        typingLabel: 'מחשב תקציב כולל...',
+        delay: 2400,
+        replyToKey: 'shimshon_yacht',
+        text: 'רגע רגע… אם לוקחים בראון (865) + יאכטה (265) + בשרים ואלכוהול (380) + דלק (95) = 1,605 ₪ לאדם! זה גבוה מדי לחלק מהחבר׳ה. אולי נוותר על היאכטה ונלך לחוף ציבורי?'
+      },
+      {
+        type: 'msg',
+        key: 'shimshon_mad',
+        botId: 'shimshon',
+        angry: true,
+        typingLabel: 'מתפוצץ...',
+        delay: 2200,
+        replyToKey: 'israel_cut_yacht',
+        text: 'חוף ציבורי?! ישראל באמת?! נסענו עד אילת לרווקים של שקד כדי לשבת על מגבת בחוף חנניה עם פחית בירה מהסופר?!'
+      },
+      {
+        type: 'msg',
+        key: 'bohadana_add_fuel',
+        botId: 'bohadana',
+        typingLabel: 'מקליד...',
+        delay: 1900,
+        text: 'האמת שבמרץ לפעמים יש רוח בים בצהריים, אולי באמת כדאי לבדוק רייזרים במקום יאכטה…'
+      },
+      {
+        type: 'msg',
+        key: 'shimshon_threat',
+        botId: 'shimshon',
+        angry: true,
+        typingLabel: 'מקליד בעצבים...',
+        delay: 2100,
+        text: 'אתם שניכם כבדים ברמות. כל רעיון כיפי אתם הורגים עם "אולי רוח" ו"יקר ב-200 שקל". תארגנו לו ערב בינגו, אני בחוץ.'
+      },
+      { type: 'leave', botId: 'shimshon', delay: 1300 },
+      {
+        type: 'msg',
+        key: 'israel_guilty',
+        botId: 'israel',
+        typingLabel: 'מקליד...',
+        delay: 2300,
+        text: 'אוי לא 😭 שוב פעם! חבר׳ה מה קורה לקבוצה הזאת… אני מחזיר אותו.'
+      },
+      { type: 'rejoin', botId: 'shimshon', addedBy: 'israel', delay: 1500 },
+      {
+        type: 'msg',
+        key: 'israel_sorry2',
+        botId: 'israel',
+        typingLabel: 'מקליד...',
+        delay: 2000,
+        text: 'שמשון סליחה אחי 🙏 צודק 100% — רווקים באילת בלי יאכטה זה לא אותו דבר. אני לוקח עליי להוריד 200 ₪ מהלינה כדי שהיאכטה תיכנס בתקציב!'
+      },
+      {
+        type: 'msg',
+        key: 'bohadana_sorry2',
+        botId: 'bohadana',
+        typingLabel: 'מקליד...',
+        delay: 1800,
+        text: 'סליחה גם ממני שמשון, בדקתי תחזית ממוצעת ל-12 במרץ — 25° ושמש, ים פלטה. היאכטה בפנים ⛵'
+      },
+      {
+        type: 'msg',
+        key: 'shimshon_back',
+        botId: 'shimshon',
+        typingLabel: 'מקליד...',
+        delay: 2100,
+        text: 'יאללה אוהב אתכם, רק אל תיגעו לי ביאכטה של שקד 😂 תראו איזו פשרה אפשר למצוא ללינה.'
+      },
+
+      // --- ARC 5: NEW AIRBNB PENTHOUSE + BOOKING FLASH + POLL ---
+      {
+        type: 'msg',
+        key: 'deal_airbnb_marina',
+        botId: 'niv',
+        typingLabel: 'סורק Airbnb במרינה...',
+        delay: 2600,
+        text: 'חבר׳ה שימו לב מה הרגע עלה ב-Airbnb ל-11–13 במרץ — פנטהאוז דופלקס במרינה אילת, 2 דקות הליכה מהיאכטה של שמשון!',
+        deal: {
+          source: 'airbnb',
+          sourceLabel: 'Airbnb • נכס חדש',
+          rating: '4.88 ★ (31)',
+          title: 'פנטהאוז מרינה אילת — גג פרטי + ג׳קוזי ל-12 איש',
+          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
+          perPerson: 695,
+          total: '₪8,340',
+          groupSize: '12 חבר׳ה',
+          note: 'כולל דמי ניקיון! 2 דק׳ מהמרינה',
+          tags: [
+            { label: '🛁 ג׳קוזי על הגג' },
+            { label: '⛵ 2 דק׳ הליכה מהיאכטה' },
+            { label: '🥩 מנגל גז במרפסת' }
+          ]
+        }
+      },
+      { type: 'react', targetKey: 'deal_airbnb_marina', emoji: '🤯', delay: 800 },
+      { type: 'react', targetKey: 'deal_airbnb_marina', emoji: '🔥', delay: 600 },
+      {
+        type: 'msg',
+        key: 'israel_check_fee',
+        botId: 'israel',
+        typingLabel: 'בודק אותיות קטנות...',
+        delay: 2400,
+        replyToKey: 'deal_airbnb_marina',
+        text: 'רגע ניב! בדקתי עכשיו את עמוד התשלום הסופי ב-Airbnb — הבעל בית הוסיף ₪750 דמי ניקיון + ₪1,120 עמלת שירות Airbnb! זה קופץ ל-₪850 לאדם!'
+      },
+      {
+        type: 'msg',
+        key: 'bohadana_poll2',
+        botId: 'bohadana',
+        typingLabel: 'פותח סקר לינה...',
+        delay: 2500,
+        text: 'אמרתי לכם שתמיד צריך לבדוק מחיר סופי! בואו נצביע מסודר בין 3 האופציות המובילות כרגע:',
+        poll: {
+          id: 'poll_stay_1',
+          question: 'איפה ישנים ב-11–13 במרץ? (מחיר סופי לאדם)',
+          options: [
+            'וילה בשחמון (Airbnb) — ₪742 לאדם',
+            'פנטהאוז מרינה (Airbnb) — ₪850 לאדם',
+            'Brown Eilat (Booking) — ₪865 לאדם'
+          ]
+        }
+      },
+      { type: 'poll_vote', pollId: 'poll_stay_1', optIdx: 2, voter: 'בוהדנה', delay: 1000 },
+      { type: 'poll_vote', pollId: 'poll_stay_1', optIdx: 0, voter: 'ישראל', delay: 900 },
+      { type: 'poll_vote', pollId: 'poll_stay_1', optIdx: 1, voter: 'שמשון', delay: 1100 },
+      { type: 'poll_vote', pollId: 'poll_stay_1', optIdx: 1, voter: 'ניב', delay: 900 },
+
+      // --- ARC 6: DRAMA #3 — ISRAEL THREATENS & LEAVES OVER HIDDEN FEES ---
+      {
+        type: 'msg',
+        key: 'israel_mad2',
+        botId: 'israel',
+        angry: true,
+        typingLabel: 'מתעצבן על העמלות...',
+        delay: 2300,
+        text: 'לא מבין אתכם. מראים לכם עמלת שירות מנופחת של 1,870 ₪ ואתם עדיין מצביעים לזה. כשאני מנסה לחסוך לכולם 400 שקל לאדם אף אחד לא מקשיב.'
+      },
+      {
+        type: 'msg',
+        key: 'bohadana_tease2',
+        botId: 'bohadana',
+        typingLabel: 'מקליד...',
+        delay: 1900,
+        text: 'ישראל זה 108 ₪ הפרש בשביל להיות במרינה ברגל בלי מוניות, תשחרר קצת את הארנק אחי 😅'
+      },
+      {
+        type: 'msg',
+        key: 'israel_leave_msg',
+        botId: 'israel',
+        angry: true,
+        typingLabel: 'מקליד בעצבים...',
+        delay: 2100,
+        text: 'תשחרר את הארנק? סגור, תממנו גם את החלק שלי. אני עוזב את הקבוצה, תקראו לי כשאתם רוצים להיות ריאליים.'
+      },
+      { type: 'leave', botId: 'israel', delay: 1300 },
+      {
+        type: 'msg',
+        key: 'niv_sigh',
+        botId: 'niv',
+        typingLabel: 'מקליד...',
+        delay: 2100,
+        text: 'שיא גינס חדש — 3 פרישות עוד לפני שסגרנו כרטיס אשראי 😂 בוהדנה תחזיר אותו מהר.'
+      },
+      { type: 'rejoin', botId: 'israel', addedBy: 'bohadana', delay: 1600 },
+      {
+        type: 'msg',
+        key: 'bohadana_sorry3',
+        botId: 'bohadana',
+        typingLabel: 'מקליד...',
+        delay: 2000,
+        text: 'ישראל אחי סליחה, לא הייתי צריך להגיד את זה. באמת תודה שאתה תופס את כל העמלות הנסתרות האלה — אחרת היינו משלמים סתם.'
+      },
+      {
+        type: 'msg',
+        key: 'israel_ok3',
+        botId: 'israel',
+        typingLabel: 'מקליד...',
+        delay: 2100,
+        text: 'בסדר סלחתי. אגב בזמן שיצאתי ל-10 שניות קיבלתי התראה על ירידת מחיר חדשה ב-Booking, שנייה מעלה לכם…'
+      }
+    ];
+
+    // ===================== INFINITE PROCEDURAL LIVE FINDINGS ENGINE =====================
+    const LIVE_DEALS_POOL = [
+      {
+        botId: 'bohadana',
+        intro: 'עדכון חם מ-Booking! ירד המחיר הרגע ל-4–6 במרץ בגלל ביטול קבוצה:',
+        deal: {
+          source: 'booking',
+          sourceLabel: 'Booking.com • ירידת מחיר 18%',
+          rating: '8.8 מצוין',
+          title: 'אסטרל ויליג׳ אילת — 4 בקתות קרקע סביב הבריכה',
+          dates: '4–6 במרץ (חמישי–שבת, 2 לילות)',
+          perPerson: 785,
+          total: '₪9,420',
+          groupSize: '12 חבר׳ה',
+          note: 'חצי פנסיון אופציונלי • בריכה מחוממת',
+          tags: [{ label: '🏊 בריכה מחוממת' }, { label: '🍳 ארוחת בוקר כלולה' }, { label: '⚡ נותרו 4 חדרים' }]
+        },
+        followupBot: 'israel',
+        followupText: 'וואו 785 ₪ כולל ארוחת בוקר ב-Booking?! זה שובר את ה-Airbnb! אבל ב-4 במרץ עדיין קצת קריר בערב, שווה לבדוק.'
+      },
+      {
+        botId: 'israel',
+        intro: 'תפסתי עכשיו וילה חדשה ב-Airbnb בגבעת השחם שהורידה מחיר להזמנה מוקדמת:',
+        deal: {
+          source: 'airbnb',
+          sourceLabel: 'Airbnb • Superhost',
+          rating: '4.94 ★ (89)',
+          title: 'וילה סולארית גבעת השחם — בריכה מחוממת + פלייסטיישן + בר',
+          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
+          perPerson: 679,
+          total: '₪8,150',
+          groupSize: '12 חבר׳ה',
+          note: 'המחיר הכי נמוך עד עכשיו כולל ניקיון!',
+          tags: [{ label: '🏊 בריכה 30°' }, { label: '🎮 פינת PS5 + סנוקר' }, { label: '✅ ללא עמלות נסתרות' }]
+        },
+        followupBot: 'shimshon',
+        followupText: '679 ₪ לאדם?! יש לנו תקציב גם ליאכטה וגם לשף בשרים בוילה! 🔥'
+      },
+      {
+        botId: 'niv',
+        intro: 'התראת מחיר בטיסות! ישראייר פתחו מחלקת תעריף חדשה למרץ:',
+        deal: {
+          source: 'flight',
+          sourceLabel: 'ישראייר • מבצע מושבים',
+          rating: 'ישיר מרמון',
+          title: 'טיסת חמישי בוקר 07:45 + מוצ״ש 21:15 (כולל טרולי)',
+          dates: '11–13 במרץ • 12 כרטיסים פנויים',
+          perPerson: 438,
+          total: '₪5,256',
+          groupSize: '12 חבר׳ה',
+          note: 'ירד ב-₪40 לאדם מהבדיקה הקודמת',
+          tags: [{ label: '✈️ ₪219 לכיוון' }, { label: '🧳 כולל טרולי 8 ק״ג' }, { label: '⏱️ 50 דקות' }]
+        },
+        followupBot: 'bohadana',
+        followupText: 'ב-438 ₪ הלוך חזור אני טס גם אם אתם נוסעים באוטו. מי משוגע לנהוג 4.5 שעות אחרי שתי לילות באילת?'
+      },
+      {
+        botId: 'shimshon',
+        intro: 'ממצא חדש לאטרקציות! דיברתי עם ספק רייזרים בהרי אילת וקיבלתי מחיר קבוצה:',
+        deal: {
+          source: 'activity',
+          sourceLabel: 'אטרקציה • נחל שלמה',
+          rating: '4.9 ★ (210)',
+          title: 'טיול רייזרים RZR 1000 — שעתיים בשטח + עצירת קפה ותצפית',
+          dates: 'חמישי 11 במרץ • 15:30 שקיעה',
+          perPerson: 245,
+          total: '₪2,940',
+          groupSize: '12 חבר׳ה',
+          note: '6 כלים זוגיים • כולל ביטוח',
+          tags: [{ label: '🏜️ מסלול שקיעה' }, { label: '☕ עצירת פק״ל קפה' }, { label: '📸 צילום רחפן חינם לשקד' }]
+        },
+        followupBot: 'niv',
+        followupText: 'צילום רחפן חינם לשקד בשקיעה?! סגור, זה שווה כל שקל. מוסיף ללוח הממצאים.'
+      },
+      {
+        botId: 'bohadana',
+        intro: 'בדקתי עכשיו גם את רויאל פארק ב-Booking ל-25–27 במרץ (סוף מרץ, 27 מעלות!):',
+        deal: {
+          source: 'booking',
+          sourceLabel: 'Booking.com • דירות נופש',
+          rating: '8.5 טוב מאוד',
+          title: 'רויאל פארק אילת — 3 דירות 3 חדרים צמודות לבריכה',
+          dates: '25–27 במרץ (חמישי–שבת, 2 לילות)',
+          perPerson: 660,
+          total: '₪7,920',
+          groupSize: '12 חבר׳ה',
+          note: '5 דק׳ מהטיילת • מטבח מאובזר',
+          tags: [{ label: '🌴 בריכה ענקית' }, { label: '📍 ליד הטיילת' }, { label: 'ביטול חינם' }]
+        },
+        followupBot: 'israel',
+        followupText: 'הופה בוהדנה! 660 ₪ לאדם ב-Booking ועוד ליד הטיילת? עכשיו אנחנו מדברים באותה שפה 👏'
+      },
+      {
+        botId: 'shimshon',
+        intro: 'ממצא קולינרי לוילה/דירה: שף בשרים מעושנים פרטי שמגיע לעשות לנו ערב חמישי לשקד:',
+        deal: {
+          source: 'activity',
+          sourceLabel: 'אוכל • שף בשרים באילת',
+          rating: '5.0 ★ (48)',
+          title: 'ארוחת קרניבורים — אסאדו 12 שעות, פיקניה, צ׳וריסוס וצ׳יפס',
+          dates: 'חמישי בערב • כולל כלים וניקיון',
+          perPerson: 215,
+          total: '₪2,580',
+          groupSize: '12 חבר׳ה',
+          note: 'זול יותר ממסעדת בשרים בטיילת (₪320+)',
+          tags: [{ label: '🥩 600 גרם בשר לאדם' }, { label: '🔥 מעשנה במקום' }, { label: '🥗 כולל סלטים ופיתות' }]
+        },
+        followupBot: 'bohadana',
+        followupText: '215 ₪ במקום 340 ₪ במסעדה? ועוד בלי לחכות לשולחן של 12 איש? אני בעד לגמרי.'
+      },
+      {
+        botId: 'israel',
+        intro: 'בדיקה חדשה ב-Booking מול Airbnb לסופ״ש 18–20 במרץ (לפני פורים):',
+        deal: {
+          source: 'booking',
+          sourceLabel: 'Booking.com • התראת פורים',
+          rating: '9.0 מעולה',
+          title: 'ורט אילת (Vert Eilat) — 6 חדרים עם נוף ללגונה',
+          dates: '18–20 במרץ (סופ״ש פורים)',
+          perPerson: 1290,
+          total: '₪15,480',
+          groupSize: '12 חבר׳ה',
+          note: 'יקר ב-38% בגלל פורים — ממליץ להתרחק!',
+          tags: [{ label: '⚠️ פיק מחיר פורים', warn: true }, { label: '🍳 כולל בוקר' }]
+        },
+        followupBot: 'niv',
+        followupText: 'תודה ישראל, זה סופית פוסל את 18–20 במרץ. אנחנו נשארים על 11–13 או 25–27 במרץ.'
+      },
+      {
+        botId: 'niv',
+        intro: 'מצאתי מבצע לילה שלישי בחצי מחיר ב-Booking למלון בראון לייטהאוס:',
+        deal: {
+          source: 'booking',
+          sourceLabel: 'Booking.com • מבצע קבוצות',
+          rating: '8.6 טוב מאוד',
+          title: 'Brown Lighthouse Eilat — 6 חדרים זוגיים + רופטופ',
+          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
+          perPerson: 810,
+          total: '₪9,720',
+          groupSize: '12 חבר׳ה',
+          note: 'כולל דרינק ראשון חינם ברופטופ לשקד',
+          tags: [{ label: '🌅 גג עם בר' }, { label: '🚶 4 דק׳ מהים' }, { label: 'ביטול חינם' }]
+        },
+        followupBot: 'shimshon',
+        followupText: 'דרינק חינם ברופטופ וארבע דקות מהים ב-810 ₪? אשכרה קשה לבחור עכשיו!'
+      }
+    ];
+
+    const MINI_DRAMAS = [
+      {
+        leaver: 'bohadana',
+        provoker: 'shimshon',
+        adder: 'niv',
+        provoke: 'בוהדנה בחייאת, שוב העלית לינק למלון בלי חניה נורמלית? תן לשמשון וישראל לנהל את העניינים 😂',
+        angry1: 'די נמאס לי מהזלזול פה. כל פעם שאני מוצא דיל ב-Booking עם 9.0 דירוג אתם עוקצים אותי.',
+        threat: 'אם אתם כאלה חכמים תתכננו לבד. אני יוצא מהקבוצה, בהצלחה עם השכנים בשחמון.',
+        panic: 'וואי שמשון למה אתה תמיד לוחץ לו על הכפתור?! ניב תחזיר אותו מהר!',
+        sorry: 'בוהדנה אחי סליחה ❤️ צחקתי איתך, בלי הבדיקות שלך אנחנו עיוורים. תישאר.',
+        forgive: 'פעם אחרונה שאני חוזר ככה. רק בגלל שזה שקד.'
+      },
+      {
+        leaver: 'israel',
+        provoker: 'bohadana',
+        adder: 'shimshon',
+        provoke: 'ישראל אם תגיד עוד פעם "אפשר לחסוך 40 שקל אם ניקח אוהל בחוף" אני מעיף אותך מהאקסל 😅',
+        angry1: 'וואלה יופי, מי שדואג שלא נקרוס ל-2,500 ₪ לאדם יוצא פה קמצן?!',
+        threat: 'סגור, תשלמו כמה שבא לכם. אני בחוץ מהקבוצה הזאת.',
+        panic: 'בוהדנה הרגת אותו 😭 הוא היחיד שבאמת חוסך לנו אלפי שקלים, אני מחזיר אותו!',
+        sorry: 'ישראל גבר סליחה 🙏 הגזמתי עם הבדיחה, התקציב שלך מציל את כולם. תחזור.',
+        forgive: 'סולח אחי, רק תפסיקו להוסיף מלונות ב-1,400 שקל.'
+      },
+      {
+        leaver: 'shimshon',
+        provoker: 'israel',
+        adder: 'bohadana',
+        provoke: 'שמשון תוריד קצת מהאטרקציות, שקד לא צריך גם יאכטה גם רייזרים גם שף בשרים ב-48 שעות.',
+        angry1: 'מה יש לכם?! אנחנו חוגגים לו רווקים פעם בחיים ואתם מנסים להפוך את זה לכנס רואי חשבון!',
+        threat: 'תעשו לו סיור במצפה התת ימי לבד, אני עוזב את הקבוצה. ביי.',
+        panic: 'חבר׳ה בלי שמשון אין אווירה ואין הפלגה! מחזיר אותו עכשיו.',
+        sorry: 'שמשון אחי סליחה ❤️ לא התכוונתי להרוס את הווייב, נשאיר את היאכטה והרייזרים!',
+        forgive: 'יאללה בסדר, אבל אני אחראי על המוזיקה ביאכטה בלי ויכוחים.'
+      },
+      {
+        leaver: 'niv',
+        provoker: 'shimshon',
+        adder: 'israel',
+        provoke: 'ניב אתה כל היום פותח סקרים ובסוף אף אחד לא סוגר כלום 😂 תתקדם אחי!',
+        angry1: 'אני היחיד שמחזיר אתכם לקבוצה כל פעם שאתם מתפוצצים, מאחד את כל הנתונים, ובסוף באים אליי בטענות?!',
+        threat: 'תנהלו אתם את הקבוצה ואת ההשוואות. אני יוצא.',
+        panic: 'אוי ואבוי, אפילו ניב יצא! שמשון מה עשית?! מחזיר אותו מיד!',
+        sorry: 'ניב סליחה אחי 🙏 אתה הדבק של הקבוצה הזאת, בלעדיך היינו רבים עד מאי.',
+        forgive: 'טוב חזרתי, אבל מרגע זה מתכנסים להחלטה על תאריך ולינה!'
+      }
+    ];
+
+    let liveDealIdx = 0;
+    let miniDramaIdx = 0;
+    let cyclesSinceDrama = 0;
+
+    function enqueueProceduralBatch() {
+      // Every 2–3 deal cycles, trigger a fresh argument -> leave -> re-add -> apology!
+      cyclesSinceDrama++;
+      if (cyclesSinceDrama >= 2 && Math.random() < 0.72) {
+        cyclesSinceDrama = 0;
+        enqueueDramaStep();
+        return;
+      }
+
+      const item = LIVE_DEALS_POOL[liveDealIdx % LIVE_DEALS_POOL.length];
+      liveDealIdx++;
+      const k = `live_deal_${Date.now()}_${liveDealIdx}`;
+
+      SCRIPT_QUEUE.push(
+        {
+          type: 'msg',
+          key: k,
+          botId: item.botId,
+          typingLabel: item.deal.source === 'airbnb' ? 'סורק Airbnb...' : item.deal.source === 'booking' ? 'סורק Booking...' : 'בודק מחירים...',
+          delay: 2500,
+          text: item.intro,
+          deal: item.deal
+        },
+        {
+          type: 'react',
+          targetKey: k,
+          emoji: ['🔥', '👀', '👏', '🤯'][Math.floor(Math.random() * 4)],
+          delay: 900
+        },
+        {
+          type: 'msg',
+          key: `${k}_f`,
+          botId: item.followupBot,
+          typingLabel: 'מקליד...',
+          delay: 2400,
+          replyToKey: k,
+          text: item.followupText
+        }
+      );
+
+      // Occasional extra chatter from another bot
+      const others = BOT_IDS.filter(id => id !== item.botId && id !== item.followupBot);
+      const third = others[Math.floor(Math.random() * others.length)];
+      const quickComments = [
+        'שמרתי בהשוואה! בואו נבדוק אם יש עוד ירידת מחיר בלילה.',
+        'אגב שקד בכלל לא חושד שאנחנו יורדים לאילת, ארוסתו סגרה לנו את הפינה עם העבודה שלו 🤫',
+        'בדקתי מזג אוויר ממוצע למרץ באילת: 25°–27° ביום, 0% גשם. בול ליאכטה ובריכה.',
+        'אם סוגרים השבוע חוסכים עוד ~11% לפני שמתחיל הלחץ של פורים.',
+        'חבר׳ה מישהו זוכר להזמין חולצות מותאמות לשקד? מצאתי הדפסה ב-38 ₪ לחולצה!',
+        'רגע ומי ישן בחדר של שקד? שלא נריב שם על המיטות ב-2 בלילה 😂',
+        'בדקתי צ׳ק-אאוט מאוחר במוצ״ש — ב-Booking לוקחים ₪150 לחדר, ב-Airbnb הבעל בית זרם עד 18:00 חינם!',
+        'צריך גם לסגור את חידון הטריוויה על שקד לערב חמישי — מי מכין 15 שאלות מביכות מהתיכון?',
+        'בדקתי עכשיו ב-Skyscanner — הטיסות בחזור במוצ״ש 21:00 כמעט מלאות, נשארו רק 9 מושבים בארקיע!'
+      ];
+      const fourth = BOT_IDS.find(id => id !== item.botId && id !== item.followupBot && id !== third) || 'niv';
+      const followReplies = [
+        'רעיון אש, הוספתי לרשימת המשימות בקבוצה.',
+        'חחח רק תוודאו שמישהו באמת בודק את האותיות הקטנות הפעם.',
+        'וואלה מתקדם יפה, אנחנו כבר ממש קרובים לסגירה סופית לשקד!',
+        'רגע שולח בדיקה נוספת גם ל-25–27 במרץ לראות אם ירד שם המחיר.'
+      ];
+      const cKey = `${k}_c`;
+      SCRIPT_QUEUE.push(
+        {
+          type: 'msg',
+          key: cKey,
+          botId: third,
+          typingLabel: 'מקליד...',
+          delay: 2200,
+          text: quickComments[Math.floor(Math.random() * quickComments.length)]
+        },
+        {
+          type: 'msg',
+          key: `${k}_d`,
+          botId: fourth,
+          typingLabel: 'מקליד...',
+          delay: 2100,
+          replyToKey: cKey,
+          text: followReplies[Math.floor(Math.random() * followReplies.length)]
+        }
+      );
+    }
+
+    function enqueueDramaStep(priorityFront = false) {
+      const d = MINI_DRAMAS[miniDramaIdx % MINI_DRAMAS.length];
+      miniDramaIdx++;
+      const uid = `dr_${Date.now()}_${miniDramaIdx}`;
+      const steps = [
+        { type: 'msg', key: `${uid}_p`, botId: d.provoker, typingLabel: 'מקליד...', delay: 1800, text: d.provoke },
+        { type: 'msg', key: `${uid}_a`, botId: d.leaver, angry: true, typingLabel: 'מתעצבן...', delay: 2000, replyToKey: `${uid}_p`, text: d.angry1 },
+        { type: 'msg', key: `${uid}_t`, botId: d.leaver, angry: true, typingLabel: 'מקליד בעצבים...', delay: 1900, text: d.threat },
+        { type: 'leave', botId: d.leaver, delay: 1200 },
+        { type: 'msg', key: `${uid}_pan`, botId: d.adder, typingLabel: 'מקליד...', delay: 2100, text: d.panic },
+        { type: 'rejoin', botId: d.leaver, addedBy: d.adder, delay: 1400 },
+        { type: 'msg', key: `${uid}_s`, botId: d.provoker, typingLabel: 'מקליד...', delay: 1900, text: d.sorry },
+        { type: 'msg', key: `${uid}_f`, botId: d.leaver, typingLabel: 'מקליד...', delay: 1900, text: d.forgive }
+      ];
+      if (priorityFront) {
+        SCRIPT_QUEUE.unshift(...steps);
+      } else {
+        SCRIPT_QUEUE.push(...steps);
+      }
+    }
+
+    // ===================== SIMULATION ENGINE =====================
+    function scheduleNext(ms) {
+      clearTimeout(simTimer);
+      simTimer = setTimeout(runNextStep, Math.max(350, Math.round(ms / speedMultiplier)));
+    }
+
+    function runNextStep() {
+      if (isPaused) {
+        scheduleNext(600);
+        return;
+      }
+
+      if (SCRIPT_QUEUE.length === 0) {
+        enqueueProceduralBatch();
+      }
+
+      const step = SCRIPT_QUEUE.shift();
+      if (!step) {
+        scheduleNext(1000);
+        return;
+      }
+
+      if (step.type === 'msg') {
+        // Ensure bot is in group
+        if (!botState[step.botId].inGroup) {
+          scheduleNext(300);
+          return;
+        }
+        const b = BOTS[step.botId];
+        const tLabel = step.typingLabel || 'מקליד...';
+
+        // Show typing indicator + animate active dot
+        updateBotVisual(step.botId, {
+          status: tLabel,
+          speaking: true,
+          angry: !!step.angry
+        });
+        updateHeaderSubtitle(`${b.name} ${tLabel}`);
+        typingText.textContent = `${b.name} ${tLabel}`;
+        typingRow.classList.add('visible');
+
+        const typingDuration = Math.max(700, Math.round((step.delay || 2000) * 0.65 / speedMultiplier));
+        clearTimeout(simTimer);
+        simTimer = setTimeout(() => {
+          if (isPaused) {
+            // Put step back if paused mid-typing
+            SCRIPT_QUEUE.unshift(step);
+            typingRow.classList.remove('visible');
+            updateBotVisual(step.botId, { speaking: false, angry: false });
+            scheduleNext(500);
+            return;
+          }
+          typingRow.classList.remove('visible');
+          updateBotVisual(step.botId, {
+            speaking: false,
+            angry: !!step.angry,
+            status: step.angry ? 'עצבני 😤' : b.idleStates[0]
+          });
+          addChatMessage({
+            key: step.key,
+            botId: step.botId,
+            text: step.text,
+            replyToKey: step.replyToKey,
+            deal: step.deal,
+            poll: step.poll
+          });
+          scheduleNext(step.afterDelay || 1400);
+        }, typingDuration);
+        return;
+      }
+
+      if (step.type === 'react') {
+        addReactionToMessage(step.targetKey, step.emoji);
+        scheduleNext(step.delay || 900);
+        return;
+      }
+
+      if (step.type === 'poll_vote') {
+        voteOnPoll(step.pollId, step.optIdx, step.voter);
+        scheduleNext(step.delay || 900);
+        return;
+      }
+
+      if (step.type === 'kpi_date') {
+        kpiDate.textContent = step.date;
+        scheduleNext(step.delay || 400);
+        return;
+      }
+
+      if (step.type === 'leave') {
+        leavesCount++;
+        kpiLeaves.textContent = leavesCount;
+        updateBotVisual(step.botId, { inGroup: false, speaking: false, angry: false, status: 'יצא מהקבוצה' });
+        addSystemMessage(`${BOTS[step.botId].name} יצא/ה מהקבוצה`, 'leave');
+        scheduleNext(step.delay || 1600);
+        return;
+      }
+
+      if (step.type === 'rejoin') {
+        updateBotVisual(step.botId, { inGroup: true, speaking: false, angry: false, status: 'חזר לקבוצה' });
+        addSystemMessage(`${BOTS[step.addedBy].name} הוסיף/ה את ${BOTS[step.botId].name}`, 'rejoin');
+        scheduleNext(step.delay || 1500);
+        return;
+      }
+
+      scheduleNext(1000);
+    }
+
+    // ===================== INTERACTIVE USER MESSAGE HANDLER =====================
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+      userInput.value = '';
+      autoScroll = true;
+
+      const userKey = `user_${Date.now()}`;
+      addChatMessage({ key: userKey, isUser: true, text });
+
+      // Pick an active bot to reply smartly right away
+      const activeBots = BOT_IDS.filter(id => botState[id].inGroup);
+      let responder = activeBots[Math.floor(Math.random() * activeBots.length)] || 'niv';
+      let reply = 'קיבלתי! מעדכן את ההשוואה ב-Booking וב-Airbnb לפי מה שכתבת ובודק מחירים חדשים לשקד 🔍';
+
+      if (/תקציב|זול|מחיר|שקל|₪|כסף/.test(text)) {
+        responder = botState.israel.inGroup ? 'israel' : responder;
+        reply = 'סגור! שומר את התקציב הזה כגבול עליון. אני מסנן עכשיו ב-Airbnb וב-Booking רק אופציות שנכנסות בדיוק בתקציב לאדם 💸';
+      } else if (/יאכטה|מסיבה|אלכוהול|רייזר|אטרקצי|שקד/.test(text)) {
+        responder = botState.shimshon.inGroup ? 'shimshon' : responder;
+        reply = 'או! סוף סוף מישהו שמבין עניין פה 🔥 כבר משלב את זה בלו״ז של שקד באילת!';
+      } else if (/מלון|בוקינג|booking|אגמים|בראון|ארוחת/.test(text)) {
+        responder = botState.bohadana.inGroup ? 'bohadana' : responder;
+        reply = 'בדיוק מה שאני אומר להם כבר שעה! פותח בדיקה מחודשת ב-Booking עם ביטול חינם ומעלה לכאן 📊';
+      } else if (/תאריך|מרץ|פורים|טיס|רכב/.test(text)) {
+        responder = botState.niv.inGroup ? 'niv' : responder;
+        reply = 'רשמתי! מצליב עכשיו את התאריכים במרץ מול מחירי טיסות ארקיע/ישראייר וזמינות החדרים 📅';
+      }
+
+      SCRIPT_QUEUE.unshift({
+        type: 'msg',
+        key: `reply_${userKey}`,
+        botId: responder,
+        typingLabel: 'עונה לך...',
+        delay: 1400,
+        replyToKey: userKey,
+        text: reply
+      });
+    });
+
+    // ===================== CONTROLS =====================
+    const speedBtn = document.getElementById('speedBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const themeBtn = document.getElementById('themeBtn');
+    const findingsToggleBtn = document.getElementById('findingsToggleBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const triggerDealBtn = document.getElementById('triggerDealBtn');
+    const triggerDramaBtn = document.getElementById('triggerDramaBtn');
+
+    speedBtn.addEventListener('click', () => {
+      speedMultiplier = speedMultiplier === 1 ? 2 : 1;
+      speedBtn.textContent = speedMultiplier === 2 ? '⚡ 2x' : '⚡ 1x';
+      speedBtn.classList.toggle('active', speedMultiplier === 2);
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? '▶' : '⏸';
+      pauseBtn.classList.toggle('active', isPaused);
+      if (isPaused) {
+        typingRow.classList.remove('visible');
+      } else {
+        scheduleNext(350);
+      }
+    });
+
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light-mode');
+      themeBtn.textContent = document.body.classList.contains('light-mode') ? '🌙' : '☀️';
+    });
+
+    findingsToggleBtn.addEventListener('click', () => {
+      findingsPanel.classList.toggle('open');
+      if (findingsPanel.classList.contains('open')) {
+        unreadFindings = 0;
+        findingsBadge.textContent = '0';
+      }
+    });
+
+    closeDrawerBtn.addEventListener('click', () => {
+      findingsPanel.classList.remove('open');
+    });
+
+    triggerDealBtn.addEventListener('click', () => {
+      const item = LIVE_DEALS_POOL[liveDealIdx % LIVE_DEALS_POOL.length];
+      liveDealIdx++;
+      const k = `manual_deal_${Date.now()}`;
+      SCRIPT_QUEUE.unshift(
+        {
+          type: 'msg',
+          key: k,
+          botId: item.botId,
+          typingLabel: 'סורק דיל חדש...',
+          delay: 1300,
+          text: item.intro,
+          deal: item.deal
+        },
+        {
+          type: 'msg',
+          key: `${k}_f`,
+          botId: item.followupBot,
+          typingLabel: 'מקליד...',
+          delay: 1600,
+          replyToKey: k,
+          text: item.followupText
+        }
+      );
+      findingsPanel.classList.remove('open');
+      if (isPaused) pauseBtn.click();
+    });
+
+    triggerDramaBtn.addEventListener('click', () => {
+      enqueueDramaStep(true);
+      findingsPanel.classList.remove('open');
+      if (isPaused) pauseBtn.click();
+    });
+
+    // ===================== BOOTSTRAP =====================
+    renderDotsStrip();
+
+    INITIAL_MESSAGES.forEach(item => {
+      if (item.type === 'system') {
+        if (item.countLeave) {
+          leavesCount++;
+          kpiLeaves.textContent = leavesCount;
+        }
+        addSystemMessage(item.text, item.variant || 'normal');
+      } else {
+        addChatMessage({
+          key: item.key,
+          botId: item.botId,
+          text: item.text,
+          replyToKey: item.replyToKey,
+          deal: item.deal,
+          timeStr: item.timeStr || nextTimeStamp(item.advanceMin || 1)
+        });
+      }
+    });
+    // Reset unread badge for initial pre-loaded history
+    unreadFindings = 0;
+    findingsBadge.textContent = '0';
+
+    // Start live stream quickly
+    scheduleNext(900);
+  </script>
+</body>
+</html>
