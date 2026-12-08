@@ -1305,7 +1305,10 @@
     <aside class="findings-panel" id="findingsPanel">
       <div class="findings-header">
         <h2>📊 לוח ממצאים חי — 25–28/3</h2>
-        <button id="closeDrawerBtn" class="close-drawer-btn" aria-label="סגור">✕</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button id="resetStateBtn" class="icon-btn" style="padding:4px 8px; font-size:11.5px;" title="אפס שיחה וממצאים">↺ איפוס</button>
+          <button id="closeDrawerBtn" class="close-drawer-btn" aria-label="סגור">✕</button>
+        </div>
       </div>
 
       <div class="weather-strip" id="weatherStrip">
@@ -1412,6 +1415,66 @@
 
     const messageRegistry = new Map(); // key -> { el, botId, text }
     const pollRegistry = new Map(); // pollId -> { options: [{text, votes: []}], el }
+
+    // ===================== PERSISTENCE (localStorage) =====================
+    const STORAGE_KEY = 'shaked_eilat_dots_v1';
+    let isRestoring = false;
+    let persistedEvents = [];
+    let scriptConsumed = 0;
+
+    function saveAppState() {
+      if (isRestoring) return;
+      try {
+        const payload = {
+          v: 1,
+          lastActiveAt: Date.now(),
+          events: persistedEvents.slice(-260),
+          leavesCount,
+          cheapestPerPerson,
+          kpiDate: kpiDate ? kpiDate.textContent : '25/3–28/3',
+          scriptConsumed,
+          liveDealIdx,
+          miniDramaIdx,
+          cyclesSinceDrama,
+          photonQueryIdx,
+          seenLivePlaces: Array.from(seenLivePlaces).slice(-120),
+          botInGroup: {
+            bohadana: botState.bohadana.inGroup,
+            israel: botState.israel.inGroup,
+            shimshon: botState.shimshon.inGroup,
+            niv: botState.niv.inGroup
+          }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || parsed.v !== 1 || !Array.isArray(parsed.events) || parsed.events.length === 0) return null;
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function recordEvent(ev) {
+      if (isRestoring) return;
+      persistedEvents.push(ev);
+      if (persistedEvents.length > 260) {
+        persistedEvents = persistedEvents.slice(-260);
+      }
+      saveAppState();
+    }
+
+    setInterval(() => {
+      if (!isRestoring && persistedEvents.length > 0) saveAppState();
+    }, 5000);
 
     // Realistic advancing clock starting earlier so initial history looks super full
     let simClock = new Date(Date.now() - 140 * 60 * 1000);
@@ -1594,6 +1657,7 @@
       el.className = `system-pill ${variant}`;
       el.textContent = text;
       messagesArea.appendChild(el);
+      recordEvent({ kind: 'system', text, variant });
       scrollToBottomIfNeeded();
     }
 
@@ -1740,6 +1804,18 @@
         messagesArea.removeChild(messagesArea.firstChild);
       }
 
+      recordEvent({
+        kind: 'msg',
+        key,
+        botId,
+        isUser,
+        text,
+        replyToKey,
+        deal,
+        poll,
+        timeStr: ts
+      });
+
       scrollToBottomIfNeeded();
       return entry;
     }
@@ -1761,6 +1837,7 @@
         chip.innerHTML = `${emoji}<span class="cnt">1</span>`;
         bar.appendChild(chip);
       }
+      recordEvent({ kind: 'react', targetKey: key, emoji });
       scrollToBottomIfNeeded();
     }
 
@@ -1783,6 +1860,7 @@
           cnt.textContent = names.length ? `${names.length} (${names.join(', ')})` : '0 קולות';
         }
       });
+      recordEvent({ kind: 'poll_vote', pollId, optIdx, voter: voterName });
     }
 
     function escapeHtml(str) {
@@ -2830,6 +2908,7 @@
         scheduleNext(1000);
         return;
       }
+      if (step._fromMaster) scriptConsumed++;
 
       if (step.type === 'msg') {
         if (!botState[step.botId].inGroup) {
@@ -3024,37 +3103,157 @@
       if (isPaused) pauseBtn.click();
     });
 
-    // ===================== BOOTSTRAP =====================
+    // ===================== BOOTSTRAP (WITH PERSISTENCE & AWAY CATCH-UP) =====================
+    const resetStateBtn = document.getElementById('resetStateBtn');
+    if (resetStateBtn) {
+      resetStateBtn.addEventListener('click', () => {
+        if (confirm('לאפס את היסטוריית השיחה והממצאים השמורים ולהתחיל מחדש?')) {
+          localStorage.removeItem(STORAGE_KEY);
+          location.reload();
+        }
+      });
+    }
+
+    // Mark original scripted steps so we can track progress across refreshes
+    SCRIPT_QUEUE.forEach(s => { s._fromMaster = true; });
+
     renderDotsStrip();
     fetchRealEilatWeather();
 
-    // Pre-fetch one real live OpenStreetMap finding early into the conversation (after first 3 messages)
-    setTimeout(() => {
-      enqueueRealLiveSearch(false);
-    }, 1500);
-
-    INITIAL_MESSAGES.forEach(item => {
-      if (item.type === 'system') {
-        if (item.countLeave) {
-          leavesCount++;
-          kpiLeaves.textContent = leavesCount;
-        }
-        addSystemMessage(item.text, item.variant || 'normal');
-      } else {
+    function applyStepInstant(step) {
+      if (!step) return;
+      if (step._fromMaster) scriptConsumed++;
+      if (step.type === 'msg') {
+        if (!botState[step.botId].inGroup) return;
         addChatMessage({
-          key: item.key,
-          botId: item.botId,
-          text: item.text,
-          replyToKey: item.replyToKey,
-          deal: item.deal,
-          timeStr: item.timeStr || nextTimeStamp(item.advanceMin || 1)
+          key: step.key,
+          botId: step.botId,
+          text: step.text,
+          replyToKey: step.replyToKey,
+          deal: step.deal,
+          poll: step.poll
         });
+      } else if (step.type === 'react') {
+        addReactionToMessage(step.targetKey, step.emoji);
+      } else if (step.type === 'poll_vote') {
+        voteOnPoll(step.pollId, step.optIdx, step.voter);
+      } else if (step.type === 'kpi_date') {
+        kpiDate.textContent = step.date;
+      } else if (step.type === 'leave') {
+        leavesCount++;
+        kpiLeaves.textContent = leavesCount;
+        updateBotVisual(step.botId, { inGroup: false, speaking: false, angry: false, status: 'יצא מהקבוצה' });
+        addSystemMessage(`${BOTS[step.botId].name} יצא/ה מהקבוצה`, 'leave');
+      } else if (step.type === 'rejoin') {
+        updateBotVisual(step.botId, { inGroup: true, speaking: false, angry: false, status: 'חזר לקבוצה' });
+        addSystemMessage(`${BOTS[step.addedBy].name} הוסיף/ה את ${BOTS[step.botId].name}`, 'rejoin');
       }
-    });
-    unreadFindings = 0;
-    findingsBadge.textContent = '0';
+    }
 
-    scheduleNext(900);
+    (async function bootApp() {
+      const saved = loadAppState();
+
+      if (saved) {
+        isRestoring = true;
+        persistedEvents = saved.events.slice();
+        scriptConsumed = saved.scriptConsumed || 0;
+        liveDealIdx = saved.liveDealIdx || 0;
+        miniDramaIdx = saved.miniDramaIdx || 0;
+        cyclesSinceDrama = saved.cyclesSinceDrama || 0;
+        photonQueryIdx = saved.photonQueryIdx || 0;
+        (saved.seenLivePlaces || []).forEach(n => seenLivePlaces.add(n));
+
+        // Trim already-consumed scripted steps
+        if (scriptConsumed > 0) {
+          SCRIPT_QUEUE.splice(0, Math.min(scriptConsumed, SCRIPT_QUEUE.length));
+        }
+
+        // Replay saved events to rebuild chat, polls, reactions & findings identically
+        saved.events.forEach(ev => {
+          if (ev.kind === 'system') {
+            addSystemMessage(ev.text, ev.variant || 'normal');
+          } else if (ev.kind === 'msg') {
+            addChatMessage({
+              key: ev.key,
+              botId: ev.botId,
+              isUser: !!ev.isUser,
+              text: ev.text,
+              replyToKey: ev.replyToKey,
+              deal: ev.deal,
+              poll: ev.poll,
+              timeStr: ev.timeStr
+            });
+          } else if (ev.kind === 'react') {
+            addReactionToMessage(ev.targetKey, ev.emoji);
+          } else if (ev.kind === 'poll_vote') {
+            voteOnPoll(ev.pollId, ev.optIdx, ev.voter);
+          }
+        });
+
+        leavesCount = saved.leavesCount || 0;
+        kpiLeaves.textContent = leavesCount;
+        if (saved.kpiDate) kpiDate.textContent = saved.kpiDate;
+
+        if (saved.botInGroup) {
+          BOT_IDS.forEach(id => {
+            const inG = saved.botInGroup[id] !== false;
+            updateBotVisual(id, {
+              inGroup: inG,
+              status: inG ? BOTS[id].idleStates[0] : 'יצא מהקבוצה'
+            });
+          });
+        }
+
+        isRestoring = false;
+        unreadFindings = 0;
+        findingsBadge.textContent = '0';
+
+        // Away catch-up: if the user refreshed/returned after >= 15 seconds, fast-forward a few new findings/messages!
+        const awaySec = Math.floor((Date.now() - (saved.lastActiveAt || Date.now())) / 1000);
+        if (awaySec >= 15) {
+          const stepsToCatchUp = Math.min(6, Math.max(1, Math.floor(awaySec / 25)));
+          addSystemMessage('הדוטים המשיכו לחפש בזמן שלא היית', 'normal');
+          for (let i = 0; i < stepsToCatchUp; i++) {
+            if (SCRIPT_QUEUE.length === 0) {
+              await enqueueProceduralBatch();
+            }
+            const st = SCRIPT_QUEUE.shift();
+            if (st) applyStepInstant(st);
+          }
+          saveAppState();
+        }
+      } else {
+        // First visit ever: load initial backlog
+        INITIAL_MESSAGES.forEach(item => {
+          if (item.type === 'system') {
+            if (item.countLeave) {
+              leavesCount++;
+              kpiLeaves.textContent = leavesCount;
+            }
+            addSystemMessage(item.text, item.variant || 'normal');
+          } else {
+            addChatMessage({
+              key: item.key,
+              botId: item.botId,
+              text: item.text,
+              replyToKey: item.replyToKey,
+              deal: item.deal,
+              timeStr: item.timeStr || nextTimeStamp(item.advanceMin || 1)
+            });
+          }
+        });
+        unreadFindings = 0;
+        findingsBadge.textContent = '0';
+        saveAppState();
+      }
+
+      // Always keep live OpenStreetMap findings queued in the background
+      setTimeout(() => {
+        enqueueRealLiveSearch(false);
+      }, 1500);
+
+      scheduleNext(900);
+    })();
   </script>
 </body>
 </html>
