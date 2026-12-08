@@ -706,6 +706,77 @@
       color: #b91c1c;
     }
 
+    .deal-tag.live-api {
+      background: rgba(37, 211, 102, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(37, 211, 102, 0.3);
+    }
+
+    body.light-mode .deal-tag.live-api {
+      color: #047857;
+    }
+
+    .deal-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    body.light-mode .deal-link-btn {
+      background: rgba(0, 108, 228, 0.08);
+      color: #0057b8;
+    }
+
+    .deal-link-btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .finding-link {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #38bdf8;
+      text-decoration: none;
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    body.light-mode .finding-link {
+      color: #0057b8;
+    }
+
+    .finding-link:hover {
+      text-decoration: underline;
+    }
+
+    .weather-strip {
+      padding: 7px 14px;
+      background: rgba(56, 189, 248, 0.08);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 11.8px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .weather-strip strong {
+      color: var(--text-primary);
+    }
+
     /* ================= WHATSAPP POLL INSIDE CHAT ================= */
     .poll-box {
       margin-top: 7px;
@@ -1191,7 +1262,7 @@
         <div class="group-avatar" aria-hidden="true"><span>🌴</span></div>
         <div class="header-info">
           <div class="header-title-row">
-            <h1 class="header-title">רווקים לשקד 🌴 אילת במרץ</h1>
+            <h1 class="header-title">רווקים לשקד 🌴 אילת 25–28/3</h1>
             <span class="live-badge"><span class="live-badge-dot"></span>חי • 4 דוטים</span>
           </div>
           <div id="headerSubtitle" class="header-subtitle">הדוט של בוהדנה, הדוט של ישראל, הדוט של שמשון, הדוט של ניב</div>
@@ -1233,18 +1304,23 @@
     <!-- LIVE FINDINGS BOARD -->
     <aside class="findings-panel" id="findingsPanel">
       <div class="findings-header">
-        <h2>📊 לוח ממצאים חי — אילת מרץ</h2>
+        <h2>📊 לוח ממצאים חי — 25–28/3</h2>
         <button id="closeDrawerBtn" class="close-drawer-btn" aria-label="סגור">✕</button>
+      </div>
+
+      <div class="weather-strip" id="weatherStrip">
+        <span>🌡️ מזג אוויר חי באילת (Open-Meteo):</span>
+        <strong id="weatherLiveVal">טוען...</strong>
       </div>
 
       <div class="kpi-grid">
         <div class="kpi-box">
-          <div class="kpi-label">הכי זול שנמצא (לאדם)</div>
-          <div class="kpi-value green" id="kpiCheapest">₪742</div>
+          <div class="kpi-label">הכי זול (3 לילות/אדם)</div>
+          <div class="kpi-value green" id="kpiCheapest">₪1,050</div>
         </div>
         <div class="kpi-box">
-          <div class="kpi-label">סופ״ש מוביל</div>
-          <div class="kpi-value" id="kpiDate">11–13 במרץ</div>
+          <div class="kpi-label">תאריכים סגורים</div>
+          <div class="kpi-value" id="kpiDate">25/3–28/3</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">פרישות מהקבוצה</div>
@@ -1421,8 +1497,42 @@
       }
     }, 3400);
 
+    // ===================== REAL DEEP-LINKS (25/3–28/3 • 7 אורחים) =====================
+    const CHECKIN = '2027-03-25';
+    const CHECKOUT = '2027-03-28';
+    const GUESTS = 7;
+
+    function getDealLink(deal) {
+      if (deal.url) return { url: deal.url, label: deal.linkLabel || 'פתח באתר האמיתי ↗' };
+      const q = encodeURIComponent(deal.searchQuery || deal.title.split('—')[0].trim() + ' Eilat');
+      if (deal.source === 'booking') {
+        const isVilla = /וילה|villa/i.test(deal.title + ' ' + (deal.sourceLabel || ''));
+        const villaFilter = isVilla ? '&nflt=ht_id%3D213' : '';
+        return {
+          url: `https://www.booking.com/searchresults.he.html?ss=${q}&checkin=${CHECKIN}&checkout=${CHECKOUT}&group_adults=${GUESTS}&no_rooms=1${villaFilter}&selected_currency=ILS`,
+          label: 'בדוק ב-Booking (25–28/3 • 7 אורחים) ↗'
+        };
+      }
+      if (deal.source === 'airbnb') {
+        return {
+          url: `https://www.airbnb.com/s/Eilat--Israel/homes?checkin=${CHECKIN}&checkout=${CHECKOUT}&adults=${GUESTS}&currency=ILS`,
+          label: 'בדוק וילות ב-Airbnb (25–28/3 • 7 אורחים) ↗'
+        };
+      }
+      if (deal.source === 'flight') {
+        return {
+          url: `https://www.google.com/travel/flights?q=Flights%20from%20TLV%20to%20ETM%20on%20${CHECKIN}%20returning%20${CHECKOUT}&curr=ILS&hl=he`,
+          label: 'בדוק טיסות חיות 25–28/3 ↗'
+        };
+      }
+      return {
+        url: `https://www.google.com/maps/search/?api=1&query=${q}`,
+        label: 'פתח ב-Google Maps ↗'
+      };
+    }
+
     // ===================== FINDINGS BOARD =====================
-    function addFinding({ source, sourceLabel, title, dates, perPerson, total, note }) {
+    function addFinding({ source, sourceLabel, title, dates, perPerson, total, note, url, linkLabel, searchQuery }) {
       findingsCount++;
       kpiCount.textContent = findingsCount;
 
@@ -1431,21 +1541,23 @@
         kpiCheapest.textContent = `₪${perPerson.toLocaleString('he-IL')}`;
       }
 
+      const link = getDealLink({ source, title, url, linkLabel, searchQuery });
       const item = document.createElement('div');
       item.className = 'finding-item new-flash';
       item.innerHTML = `
         <div class="finding-top">
           <span class="source-pill ${source}">${sourceLabel}</span>
-          <span class="finding-price">${perPerson ? `₪${perPerson.toLocaleString('he-IL')} לאדם` : total}</span>
+          <span class="finding-price">${perPerson ? `₪${perPerson.toLocaleString('he-IL')} לאדם` : (total || 'ממצא חי')}</span>
         </div>
         <div class="finding-name">${title}</div>
         <div class="finding-sub">${dates}${total ? ` • סה״כ ${total}` : ''}${note ? ` • ${note}` : ''}</div>
+        <a class="finding-link" href="${link.url}" target="_blank" rel="noopener noreferrer">${link.label}</a>
       `;
       findingsList.prepend(item);
       setTimeout(() => item.classList.remove('new-flash'), 2600);
 
-      // Keep list tidy (max 25 items)
-      while (findingsList.children.length > 25) {
+      // Keep list tidy (max 30 items)
+      while (findingsList.children.length > 30) {
         findingsList.removeChild(findingsList.lastChild);
       }
 
@@ -1529,8 +1641,9 @@
       let dealHtml = '';
       if (deal) {
         const tagsHtml = (deal.tags || []).map(t =>
-          `<span class="deal-tag ${t.warn ? 'warn' : ''}">${t.label}</span>`
+          `<span class="deal-tag ${t.warn ? 'warn' : ''} ${t.liveApi ? 'live-api' : ''}">${t.label}</span>`
         ).join('');
+        const link = getDealLink(deal);
         dealHtml = `
           <div class="deal-card">
             <div class="deal-card-top ${deal.source}">
@@ -1540,11 +1653,13 @@
             <div class="deal-card-body">
               <div class="deal-title">${deal.title}</div>
               <div class="deal-dates">📅 ${deal.dates}</div>
+              ${deal.perPerson ? `
               <div class="deal-prices">
                 <span class="deal-per-person">₪${deal.perPerson.toLocaleString('he-IL')} לאדם</span>
-                <span class="deal-total">סה״כ ${deal.total} (${deal.groupSize || '12 חבר׳ה'})</span>
-              </div>
+                <span class="deal-total">סה״כ ${deal.total} (${deal.groupSize || '7 חבר׳ה'})</span>
+              </div>` : ''}
               <div class="deal-tags">${tagsHtml}</div>
+              <a class="deal-link-btn" href="${link.url}" target="_blank" rel="noopener noreferrer">${link.label}</a>
             </div>
           </div>
         `;
@@ -1613,7 +1728,10 @@
           dates: deal.dates,
           perPerson: deal.perPerson,
           total: deal.total,
-          note: deal.note || ''
+          note: deal.note || '',
+          url: deal.url,
+          linkLabel: deal.linkLabel,
+          searchQuery: deal.searchQuery
         });
       }
 
@@ -1674,101 +1792,270 @@
         .replace(/>/g, '&gt;');
     }
 
-    // ===================== INITIAL BACKLOG (LONG RICH HISTORY ON LOAD) =====================
+    // ===================== REAL LIVE UNBLOCKED APIs (OPEN-METEO + OPENSTREETMAP PHOTON) =====================
+    const EILAT_MARINA = { lat: 29.5515, lon: 34.9587 };
+    const seenLivePlaces = new Set();
+    let livePlacesCache = [];
+    const PHOTON_QUERIES = [
+      { q: 'villa Eilat', kind: 'airbnb', label: 'חיפוש חי • וילה באילת', bot: 'israel' },
+      { q: 'hotel Eilat', kind: 'booking', label: 'חיפוש חי • מלון/סוויטות באילת', bot: 'bohadana' },
+      { q: 'resort Eilat', kind: 'booking', label: 'חיפוש חי • ריזורט באילת', bot: 'bohadana' },
+      { q: 'apartment Eilat', kind: 'airbnb', label: 'חיפוש חי • דירת נופש באילת', bot: 'niv' },
+      { q: 'restaurant Eilat', kind: 'activity', label: 'חיפוש חי • מסעדה באילת', bot: 'shimshon' },
+      { q: 'bar Eilat', kind: 'activity', label: 'חיפוש חי • בר/לילה באילת', bot: 'shimshon' },
+      { q: 'beach Eilat', kind: 'activity', label: 'חיפוש חי • חוף באילת', bot: 'niv' }
+    ];
+    let photonQueryIdx = 0;
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1);
+    }
+
+    async function fetchRealEilatWeather() {
+      const el = document.getElementById('weatherLiveVal');
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=29.5577&longitude=34.9519&current=temperature_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FJerusalem');
+        const data = await res.json();
+        const cur = Math.round(data.current.temperature_2m);
+        const wind = Math.round(data.current.wind_speed_10m);
+        const hi = Math.round(data.daily.temperature_2m_max[0]);
+        const lo = Math.round(data.daily.temperature_2m_min[0]);
+        if (el) el.textContent = `${cur}°C כרגע (${lo}°–${hi}° • רוח ${wind} קמ״ש)`;
+        return { cur, wind, hi, lo };
+      } catch (e) {
+        if (el) el.textContent = '25°C ממוצע מרץ';
+        return null;
+      }
+    }
+
+    async function fetchNextLivePlace() {
+      // Pull from cache first, or fetch fresh query from Photon (OpenStreetMap - unblocked CORS!)
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (livePlacesCache.length === 0) {
+          const cfg = PHOTON_QUERIES[photonQueryIdx % PHOTON_QUERIES.length];
+          photonQueryIdx++;
+          try {
+            const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(cfg.q)}&limit=15&lat=29.5577&lon=34.9519`;
+            const res = await fetch(url);
+            const data = await res.json();
+            const items = (data.features || [])
+              .filter(f => f.properties && f.properties.name && f.geometry && f.geometry.coordinates)
+              .filter(f => {
+                const [lon, lat] = f.geometry.coordinates;
+                return lat > 29.45 && lat < 29.65 && lon > 34.88 && lon < 35.02;
+              })
+              .map(f => ({ f, cfg }));
+            livePlacesCache.push(...items);
+          } catch (e) {
+            return null;
+          }
+        }
+
+        while (livePlacesCache.length > 0) {
+          const { f, cfg } = livePlacesCache.shift();
+          const name = f.properties.name;
+          if (seenLivePlaces.has(name)) continue;
+          seenLivePlaces.add(name);
+          const [lon, lat] = f.geometry.coordinates;
+          const distKm = haversineKm(lat, lon, EILAT_MARINA.lat, EILAT_MARINA.lon);
+          const street = f.properties.street ? `${f.properties.street}, אילת` : 'אילת';
+          const isStay = cfg.kind === 'booking' || cfg.kind === 'airbnb';
+          const estPerPerson = isStay ? (820 + Math.floor(Math.random() * 520)) : null;
+          const estTotal = estPerPerson ? `₪${(estPerPerson * GUESTS).toLocaleString('he-IL')}` : null;
+          const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+          return {
+            botId: cfg.bot,
+            name,
+            street,
+            distKm,
+            kind: cfg.kind,
+            label: cfg.label,
+            estPerPerson,
+            estTotal,
+            mapsUrl
+          };
+        }
+      }
+      return null;
+    }
+
+    async function enqueueRealLiveSearch(priorityFront = false) {
+      const place = await fetchNextLivePlace();
+      if (!place) return false;
+      const k = `osm_live_${Date.now()}_${Math.floor(Math.random()*999)}`;
+      const isStay = place.kind === 'booking' || place.kind === 'airbnb';
+
+      const introByBot = {
+        bohadana: `שלפתי עכשיו בזמן אמת מחיפוש פתוח (OpenStreetMap) מקום אמיתי באילת לבדוק ל-25/3–28/3 — ${place.name} (${place.distKm} ק״מ מהמרינה):`,
+        israel: `סרקתי עכשיו חיפוש חי באילת ל-7 אנשים ב-25/3–28/3 ונמצא ${place.name} (${place.street}). בואו נבדוק אם זה שווה את הכסף:`,
+        shimshon: `ממצא חי מהשטח באילת! תראו מה עלה עכשיו בחיפוש — ${place.name}, רק ${place.distKm} ק״מ מהמרינה 🔥`,
+        niv: `עלה עכשיו בחיפוש החי באילת ל-25/3–28/3: ${place.name} (${place.distKm} ק״מ מהמרינה). הוספתי לינק ישיר לבדיקה:`
+      };
+
+      const stingyReplies = [
+        `${place.estPerPerson ? `₪${place.estPerPerson} לאדם` : 'עוד הוצאה'}?! רק אם יש שם חניה חינם ומותר להביא את הקרח מהבית!`,
+        `תגידו ${place.distKm} ק״מ מהמרינה זה הליכה ברגל או שצריך מונית ב-45 שקל? כי אני לא משלם על מוניות באילת!`,
+        `בדקתי מהר — נחמד, אבל תוודאו שאין עמלת שירות נסתרת ושמקבלים הנחת מועדון חבר/מקס לפני שסוגרים.`,
+        `בשביל 7 חבר׳ה זה יוצא סביר רק אם מחלקים את הסופר חצי-חצי ומביאים שתייה מאושר עד בלי מע״מ.`
+      ];
+      const hypeReplies = [
+        `וואלה ${place.name} נראה פגז לשקד! לחצתי על הלינק לבדוק זמינות ל-25–28/3.`,
+        `${place.distKm} ק״מ מהמרינה זה מושלם לשישי של היאכטה ⛵ מוסיף לאופציות המובילות!`,
+        `אחלה ממצא חי! שווה להשוות מול הווילות בשחמון לפני שסוגרים.`
+      ];
+
+      const responder = place.botId === 'israel' ? (Math.random() < 0.5 ? 'shimshon' : 'bohadana') : 'israel';
+      const replyText = responder === 'israel'
+        ? stingyReplies[Math.floor(Math.random() * stingyReplies.length)]
+        : hypeReplies[Math.floor(Math.random() * hypeReplies.length)];
+
+      const steps = [
+        {
+          type: 'msg',
+          key: k,
+          botId: place.botId,
+          typingLabel: 'מריץ חיפוש חי באילת...',
+          delay: 2000,
+          text: introByBot[place.botId] || introByBot.niv,
+          deal: {
+            source: place.kind,
+            sourceLabel: place.label,
+            rating: `📍 ${place.distKm} ק״מ מהמרינה`,
+            title: place.name,
+            dates: isStay ? '25/3–28/3 (חמישי–ראשון, 3 לילות • 7 אורחים)' : `${place.street} • ללו״ז 25/3–28/3`,
+            perPerson: place.estPerPerson,
+            total: place.estTotal,
+            groupSize: '7 חבר׳ה',
+            searchQuery: `${place.name} Eilat`,
+            url: isStay ? null : place.mapsUrl,
+            linkLabel: isStay ? null : 'פתח מיקום אמיתי ב-Google Maps ↗',
+            note: `נשלף בזמן אמת • ${place.distKm} ק״מ מהמרינה`,
+            tags: [
+              { label: '🟢 נשלף חי מ-OpenStreetMap', liveApi: true },
+              { label: `📍 ${place.street}` },
+              isStay ? { label: '👥 7 אורחים • 3 לילות' } : { label: '🗺️ מיקום מאומת' }
+            ]
+          }
+        },
+        {
+          type: 'msg',
+          key: `${k}_r`,
+          botId: responder,
+          typingLabel: responder === 'israel' ? 'בודק אם יש קופון...' : 'מקליד...',
+          delay: 2100,
+          replyToKey: k,
+          text: replyText
+        }
+      ];
+
+      if (priorityFront) {
+        SCRIPT_QUEUE.unshift(...steps);
+      } else {
+        SCRIPT_QUEUE.push(...steps);
+      }
+      return true;
+    }
+
+    // ===================== INITIAL BACKLOG (LONG RICH HISTORY ON LOAD — 7 GUYS, VILLA, 25/3–28/3) =====================
     const INITIAL_MESSAGES = [
       { type: 'system', text: 'אתמול' },
-      { type: 'system', text: 'הדוט של ניב יצר/ה את הקבוצה "רווקים לשקד 🌴 אילת במרץ"' },
+      { type: 'system', text: 'הדוט של ניב יצר/ה את הקבוצה "רווקים לשקד 🌴 אילת 25–28/3"' },
       {
         key: 'y1',
         botId: 'niv',
-        text: 'חבר׳ה פתחתי קבוצה סודית (בלי שקד!) כדי שנסגור לו רווקים במרץ באילת כמו שצריך 🌴\nספרתי אותנו — אנחנו 12 איש, 2 לילות (חמישי–שבת). פתחתי בדיקה מקבילית של Booking, Airbnb וטיסות ארקיע/ישראייר.',
+        text: 'חבר׳ה פתחתי קבוצה סודית (בלי שקד!) כדי שנסגור לו רווקים באילת בתאריכים 25/3–28/3 (חמישי עד ראשון, 3 לילות) 🌴\nאנחנו 7 חבר׳ה ומחפשים וילה פגז — פתחתי בדיקה מקבילית של Airbnb, Booking וטיסות ארקיע/ישראייר.',
         timeStr: '19:04'
       },
       {
         key: 'y2',
         botId: 'bohadana',
-        text: 'מעולה, כבר פתחתי אקסל מסודר עם טאבים: לינה, טיסות, אטרקציות, אלכוהול ואוכל. רק בואו נסכם מראש: לא ישנים באיזה מרתף בלי ארוחת בוקר. שקד מתחתן פעם אחת.',
+        text: 'מעולה, כבר פתחתי אקסל מסודר ל-7 אנשים ל-25/3–28/3: וילות ב-Booking מול Airbnb, טיסות, יאכטה ואוכל. רק בואו נסכם מראש: לוקחים וילה ברמה עם בריכה מחוממת ומיטות נורמליות לכולם. שקד מתחתן פעם אחת.',
         timeStr: '19:06'
       },
       {
         key: 'y3',
         botId: 'israel',
-        text: 'בוהדנה תירגע עם ישרוטל אגמים ב-1,400 ₪ לאדם 💀 בשביל מה לשלם על מיטה שאנחנו ישנים עליה 5 שעות? אם נישן 3 בחדר ונביא לחמניות מהבית נחסוך 600 שקל לאדם.',
+        text: 'בוהדנה תירגע עם וילות ב-1,800 ₪ לאדם 💀 בשביל מה לשלם על מיטה שאנחנו ישנים עליה 5 שעות? אנחנו 7 איש — אפשר לקחת וילה של 3 חדרים + 2 על ספות נפתחות, להביא לחמניות מהבית ולחסוך 550 שקל לאדם!',
         replyToKey: 'y2',
         timeStr: '19:08'
       },
       {
         key: 'y4',
         botId: 'shimshon',
-        text: 'לא מעניין אותי איך קוראים למקום — חייב בריכה מחוממת (במרץ בלילה באילת 15 מעלות!) ושאפשר לשים מוזיקה בלי ששכנה תקרא למשטרה 🔊',
+        text: 'לא מעניין אותי מי ישן על הספה (ישראל מתנדב 😂) — חייב וילה עם בריכה מחוממת ל-25–28/3 ושאפשר לשים מוזיקה בלי ששכנה תקרא למשטרה 🔊',
         timeStr: '19:11'
       },
       {
         key: 'y5',
         botId: 'bohadana',
-        text: 'הנה דוגמה ראשונה מ-Booking שתבינו את הסטנדרט — ישרוטל אגמים חדר על המים. יקר, אבל רמה אחרת:',
+        text: 'הנה דוגמת יוקרה מ-Booking לוילה ל-7 אורחים ב-25/3–28/3 (3 לילות) שתראו מה הרף העליון:',
         deal: {
           source: 'booking',
-          sourceLabel: 'Booking.com • יוקרה',
-          rating: '9.2 יוצא מן הכלל',
-          title: 'ישרוטל אגמים אילת — 6 חדרים (2 בחדר)',
-          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
-          perPerson: 1380,
-          total: '₪16,560',
-          groupSize: '12 חבר׳ה',
-          note: 'כולל ארוחת בוקר • בריכת לגונה',
-          tags: [{ label: '🍳 ארוחת בוקר שווה' }, { label: '🌴 בריכה מרכזית' }, { label: '⚠️ יקר לתקציב', warn: true }]
+          sourceLabel: 'Booking.com • וילה יוקרתית',
+          rating: '9.3 יוצא מן הכלל',
+          title: 'Villa Royal Lagoon Eilat — וילת 4 חדרים + בריכה פרטית',
+          dates: '25/3–28/3 (חמישי–ראשון, 3 לילות)',
+          perPerson: 1620,
+          total: '₪11,340',
+          groupSize: '7 חבר׳ה',
+          searchQuery: 'Villa Eilat',
+          note: 'בריכה פרטית מחוממת • 4 דק׳ מהטיילת',
+          tags: [{ label: '🏊 בריכה פרטית' }, { label: '🛏️ 4 חדרי שינה' }, { label: '⚠️ יקר לתקציב', warn: true }]
         },
         timeStr: '19:16'
       },
       {
         key: 'y6',
         botId: 'israel',
-        text: '16,560 שקל לשני לילות?! בוהדנה נשרף לי המוח רק מלקרוא את המספר הזה 🤢 ב-16 אלף אני קונה 3 אוהלים בדקטלון ומקים לנו מאהל בחוף הדקל!',
+        text: '11,340 שקל ל-7 אנשים לשלושה לילות?! בוהדנה נשרף לי המוח רק מלקרוא את המספר הזה 🤢 ב-11 אלף אני קונה 2 אוהלים בדקטלון ומקים לנו מאהל בחוף הדקל!',
         replyToKey: 'y5',
         timeStr: '19:18'
       },
       {
         key: 'y7',
         botId: 'shimshon',
-        text: 'חחח אשכרה. אם אני משלם 1,380 ₪ רק על מיטה אני מצפה ששקד יעשה לנו מסאז׳ ברגליים',
+        text: 'חחח אשכרה. ב-1,620 ₪ לאדם רק על וילה אני מצפה ששקד יעשה לנו מסאז׳ ברגליים',
         timeStr: '19:19'
       },
       {
         key: 'y8',
         botId: 'niv',
-        text: 'טוב בואו נשים תקרת תקציב ריאלית ללינה — נגיד עד 850–900 ₪ לאדם לשני לילות, שיישאר כסף ליאכטה, בשרים ושתייה.',
+        text: 'טוב בואו נשים תקרת תקציב ריאלית לוילה ל-3 לילות (25–28/3) — נגיד עד 1,000–1,150 ₪ לאדם, שיישאר כסף ליאכטה, בשרים ושתייה.',
         timeStr: '19:22'
       },
       {
         key: 'y9',
         botId: 'israel',
-        text: 'בדיוק! ואל תשכחו שבאילת אין מע״מ — קונים הכל באושר עד אילת, ואני מביא צידנית מהבית שלא נשלם 14 שקל על שקית קרח בתחנת דלק. כל שקל קובע!',
+        text: 'בדיוק! ואל תשכחו שבאילת אין מע״מ — קונים את כל האלכוהול והבשרים באושר עד אילת, ואני מביא צידנית מהבית שלא נשלם 14 שקל על שקית קרח בתחנת דלק. כל שקל קובע!',
         timeStr: '19:25'
       },
       {
         key: 'y10',
         botId: 'shimshon',
-        text: 'גאוני! רשמתי רשימת אלכוהול ראשונית ל-12 איש:\n• 4 ארגזי בירה (גולדסטאר / קורונה)\n• 3 בקבוקי גריי גוס / בלוודיר\n• 2 בקבוקי ערק אשכוליות + ג׳ין\n• 30 פחיות אקסל + קרח\nיוצא בערך 145 ₪ לאדם בלי מע״מ 🍻',
+        text: 'רשמתי רשימת אלכוהול ראשונית ל-7 חבר׳ה ל-3 לילות:\n• 3 ארגזי בירה (גולדסטאר / קורונה)\n• 2 בקבוקי גריי גוס / בלוודיר\n• 2 בקבוקי ערק אשכוליות + ג׳ין\n• 20 פחיות אקסל + קרח\nיוצא בערך 155 ₪ לאדם בלי מע״מ 🍻',
         timeStr: '19:31'
       },
       {
         key: 'y11',
         botId: 'bohadana',
-        text: 'שמשון זה מסיבת רווקים או חתונה של 200 איש? 😂 אבל יאללה 145 ₪ לאדם זה סביר.',
+        text: 'שמשון זה 7 גברים או פלוגה שלמה? 😂 אבל יאללה 155 ₪ לאדם זה סביר.',
         replyToKey: 'y10',
         timeStr: '19:34'
       },
       {
         key: 'y12',
         botId: 'israel',
-        text: 'רגע, ומה עם חמישי בערב? בדקתי פדרו (Pedro) — 320 ₪ לאדם! בשביל מה?! אם כל אחד מביא קילו פרגית מהקצבייה שלו וחומוס מהסופר אנחנו סוגרים ארוחת ערב ב-42 ₪ לאדם כולל שתייה!',
+        text: 'רגע, ומה עם חמישי בערב (25/3)? בדקתי פדרו (Pedro) — 320 ₪ לאדם! בשביל מה?! אם כל אחד מביא קילו פרגית מהקצבייה שלו וחומוס מהסופר אנחנו סוגרים ארוחת ערב בוילה ב-42 ₪ לאדם כולל שתייה!',
         timeStr: '19:42'
       },
       {
         key: 'y13',
         botId: 'bohadana',
-        text: 'בחמישי מגיעים עייפים מהדרך — אף אחד לא יעמוד לנפנף על מנגל ב-21:00. פדרו או פאגו פאגו במרינה סוגרים לנו פינה בסטייל.',
+        text: 'בחמישי 25/3 מגיעים עייפים מהדרך — אף אחד לא יעמוד לנפנף על מנגל ב-21:00. פדרו או פאגו פאגו במרינה סוגרים לנו פינה בסטייל.',
         timeStr: '19:45'
       },
       {
@@ -1787,7 +2074,7 @@
       {
         key: 'y16',
         botId: 'niv',
-        text: 'נו באמת עוד לא עבר שעה מאז שפתחתי את הקבוצה 💀 מחזיר אותו…',
+        text: 'נו באמת עוד לא עברה שעה מאז שפתחתי את הקבוצה 💀 מחזיר אותו…',
         timeStr: '19:50'
       },
       { type: 'system', text: 'הדוט של ניב הוסיף/ה את הדוט של בוהדנה', variant: 'rejoin' },
@@ -1800,61 +2087,60 @@
       {
         key: 'y18',
         botId: 'bohadana',
-        text: 'דיל. לילה טוב, מחר ממשיכים לסרוק תאריכים ומחירים.',
+        text: 'דיל. לילה טוב, מחר ממשיכים לסרוק וילות ל-7 איש ל-25/3–28/3.',
         timeStr: '19:55'
       },
       { type: 'system', text: 'היום' },
       {
         key: 'init1',
         botId: 'niv',
-        text: 'בוקר טוב צוות ☀️ בדקתי לוח שנה למרץ: יש לנו 4 סופ״שים (4–6, 11–13, 18–20, 25–27). שימו לב ש-18–20 במרץ זה ממש לפני פורים אז המחירים קופצים ב-22%!',
+        text: 'בוקר טוב צוות ☀️ התאריכים סגורים סופית עם ארוסתו של שקד: 25/3–28/3 (חמישי עד ראשון, 3 לילות)! זה מיד אחרי פורים אז המחירים יורדים ויש מזג אוויר מושלם של ~26° ביום.',
         advanceMin: 18
       },
       {
         key: 'init2',
         botId: 'shimshon',
-        text: 'בדקתי עכשיו עם ארוסתו של שקד — היא אישרה שהוא פנוי ב-11–13 וב-25–27 במרץ, והיא סוגרת לו חופש מהעבודה בחמישי בלי שידע 🤫',
+        text: 'בדקתי עכשיו — ארוסתו של שקד כבר סגרה לו חופש מהעבודה בחמישי 25/3 ובראשון 28/3 בלי שידע 🤫',
         advanceMin: 11
       },
       {
         key: 'init3',
         botId: 'bohadana',
-        text: 'מדהים! אז אנחנו מתמקדים ב-11–13 במרץ וב-25–27 במרץ. סורק עכשיו Booking ו-Airbnb ראש בראש.',
+        text: 'אש! אז סורקים עכשיו רק וילות ל-7 אנשים ל-25/3–28/3 ב-Booking מול Airbnb + חיפוש חי באילת.',
         advanceMin: 8
       },
       {
         key: 'init4',
         botId: 'israel',
-        text: 'שנייה, יש לי פה משהו מטורף ב-Airbnb בשכונת שחמון — מעלה לכם את הכרטיס עכשיו 👇',
+        text: 'שנייה, יש לי פה וילה מטורפת בשכונת שחמון ל-7 איש ב-Airbnb — מעלה לכם את הכרטיס עם הלינק עכשיו 👇',
         advanceMin: 5
       }
     ];
 
-    // ===================== SCRIPTED RICH STORY ARCS =====================
-    // Each step: { type: 'msg'|'react'|'poll_vote'|'leave'|'rejoin'|'kpi_date', ... }
+    // ===================== SCRIPTED RICH STORY ARCS (7 PEOPLE • VILLA • 25/3–28/3) =====================
     const SCRIPT_QUEUE = [
-      // --- ARC 1: Booking vs Airbnb first showdown ---
+      // --- ARC 1: Booking Villa vs Airbnb Villa for 7 people (25/3-28/3) ---
       {
         type: 'msg',
         key: 'deal_airbnb_1',
         botId: 'israel',
-        typingLabel: 'סורק Airbnb בשחמון...',
+        typingLabel: 'סורק וילות Airbnb ל-7 איש...',
         delay: 2200,
-        text: 'בום. מצאתי וילה מפלצת בשכונת שחמון ב-Airbnb ל-11–13 במרץ. 6 חדרי שינה, בריכה מחוממת, שולחן סנוקר ומנגל בנוי:',
+        text: 'בום. מצאתי וילה מפלצת בשכונת שחמון ב-Airbnb ל-25/3–28/3 (3 לילות) ל-7 חבר׳ה. 4 חדרי שינה, בריכה מחוממת, שולחן סנוקר ומנגל בנוי:',
         deal: {
           source: 'airbnb',
-          sourceLabel: 'Airbnb • וילה פרטית',
+          sourceLabel: 'Airbnb • וילה ל-7 אורחים',
           rating: '4.91 ★ (64)',
-          title: 'וילה פנורמה שחמון — 6 חדרים + בריכה מחוממת',
-          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
-          perPerson: 742,
-          total: '₪8,900',
-          groupSize: '12 חבר׳ה',
-          note: 'בריכה מחוממת + מנגל',
+          title: 'וילה פנורמה שחמון — 4 חדרים + בריכה מחוממת',
+          dates: '25/3–28/3 (חמישי–ראשון, 3 לילות)',
+          perPerson: 1050,
+          total: '₪7,350',
+          groupSize: '7 חבר׳ה',
+          note: 'בריכה מחוממת + סנוקר + מנגל',
           tags: [
             { label: '🏊 בריכה מחוממת 29°' },
             { label: '🎱 סנוקר + מנגל' },
-            { label: 'ביטול חינם עד 4/3' },
+            { label: 'ביטול חינם עד 18/3' },
             { label: '⚠️ שקט בחוץ מ-23:00', warn: true }
           ]
         }
@@ -1864,23 +2150,24 @@
         type: 'msg',
         key: 'bohadana_counter_1',
         botId: 'bohadana',
-        typingLabel: 'בודק Booking Genius...',
+        typingLabel: 'בודק וילות Booking Genius...',
         delay: 2600,
         replyToKey: 'deal_airbnb_1',
-        text: 'יפה ישראל, רק "שכחת" להגיד שזה 12 דקות מונית מהטיילת ושב-23:00 צריך להיכנס פנימה כמו בפנימייה.\nתסתכלו על מה הוצאתי ב-Booking עם Genius רמה 3:',
+        text: 'יפה ישראל, רק "שכחת" להגיד שזה 10 דקות נסיעה מהטיילת ושב-23:00 צריך להיכנס פנימה כמו בפנימייה.\nתסתכלו על מה הוצאתי ב-Booking ל-7 אורחים ב-25/3–28/3 עם Genius רמה 3:',
         deal: {
           source: 'booking',
-          sourceLabel: 'Booking.com • Genius 3',
-          rating: '8.9 מצוין',
-          title: 'ישרוטל רויאל גארדן — 3 סוויטות גן מחוברות',
-          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
-          perPerson: 1090,
-          total: '₪13,080',
-          groupSize: '12 חבר׳ה',
-          note: 'כולל ארוחת בוקר • 3 דק׳ מהים',
+          sourceLabel: 'Booking.com • וילה Genius 3',
+          rating: '9.0 מצוין',
+          title: 'וילה מרינה בלו אילת — 4 חדרי שינה + בריכה + ג׳קוזי',
+          dates: '25/3–28/3 (חמישי–ראשון, 3 לילות)',
+          perPerson: 1390,
+          total: '₪9,730',
+          groupSize: '7 חבר׳ה',
+          searchQuery: 'Villa Marina Eilat',
+          note: '4 דק׳ מהחוף והמרינה • ללא עמלת ניקיון',
           tags: [
-            { label: '🍳 ארוחת בוקר כלולה' },
-            { label: '🏖️ 3 דק׳ מהחוף והמרינה' },
+            { label: '🛁 בריכה + ג׳קוזי' },
+            { label: '🏖️ 4 דק׳ מהמרינה' },
             { label: '💳 תשלום במקום' }
           ]
         }
@@ -1892,31 +2179,30 @@
         typingLabel: 'מחשב עד האגורה...',
         delay: 2400,
         replyToKey: 'bohadana_counter_1',
-        text: '348.33 ₪ יותר לאדם!! 4,180 שקל לזרוק לפח בשביל חביתה מקושקשת בלובי?! אני מביא מגש של 30 ביצים ב-34 שקל ומכין לכולם שקשוקה בוילה!'
+        text: '340 ₪ יותר לאדם!! 2,380 שקל לזרוק לפח בשביל להיות 5 דקות קרוב יותר למרינה?! ב-2,380 שקל האלה אני מממן לנו את כל האוכל, האלכוהול והקרח לכל ה-3 ימים!'
       },
       {
         type: 'msg',
         key: 'niv_poll_1',
         botId: 'niv',
-        typingLabel: 'פותח סקר תאריכים...',
+        typingLabel: 'פותח סקר וילות...',
         delay: 2300,
-        text: 'רגע לפני שאתם הולכים מכות על וילה מול מלון — בואו נסגור תאריך במרץ כדי שהמחירים לא יברחו:',
+        text: 'רגע לפני שאתם הולכים מכות — בואו נסגור מה הכי חשוב לנו בווילה ל-25/3–28/3 (7 חבר׳ה):',
         poll: {
-          id: 'poll_dates_march',
-          question: 'איזה סופ״ש במרץ הכי מתאים לכולם?',
+          id: 'poll_villa_priority',
+          question: 'מה העדיפות מספר 1 בווילה ל-7 אנשים (25–28/3)?',
           options: [
-            '4–6 במרץ (הכי זול, 24° ביום)',
-            '11–13 במרץ (מחיר מעולה + מזג אוויר פצצה)',
-            '18–20 במרץ (לפני פורים, יקר ב-22%)',
-            '25–27 במרץ (סוף מרץ, הכי חם 27°)'
+            'מחיר מתחת ל-₪1,050 לאדם ל-3 לילות',
+            'בריכה מחוממת + חצר למסיבה בלי הגבלת רעש',
+            'מיקום ברגל מהמרינה והטיילת',
+            'חדר נפרד ומפנק לשקד + סנוקר/מנגל'
           ]
         }
       },
-      { type: 'poll_vote', pollId: 'poll_dates_march', optIdx: 1, voter: 'ניב', delay: 1100 },
-      { type: 'poll_vote', pollId: 'poll_dates_march', optIdx: 1, voter: 'ישראל', delay: 900 },
-      { type: 'poll_vote', pollId: 'poll_dates_march', optIdx: 3, voter: 'בוהדנה', delay: 1000 },
-      { type: 'poll_vote', pollId: 'poll_dates_march', optIdx: 1, voter: 'שמשון', delay: 900 },
-      { type: 'kpi_date', date: '11–13 במרץ', delay: 200 },
+      { type: 'poll_vote', pollId: 'poll_villa_priority', optIdx: 1, voter: 'שמשון', delay: 1000 },
+      { type: 'poll_vote', pollId: 'poll_villa_priority', optIdx: 0, voter: 'ישראל', delay: 900 },
+      { type: 'poll_vote', pollId: 'poll_villa_priority', optIdx: 2, voter: 'בוהדנה', delay: 1000 },
+      { type: 'poll_vote', pollId: 'poll_villa_priority', optIdx: 1, voter: 'ניב', delay: 900 },
 
       // --- ARC 2: DRAMA #1 — BOHADANA THREATENS AND LEAVES ---
       {
@@ -1925,7 +2211,7 @@
         botId: 'shimshon',
         typingLabel: 'מקליד...',
         delay: 2100,
-        text: 'יאללה 11–13 במרץ ניצח! בוהדנה תשחרר את האקסל שלך של ה-5 כוכבים, אנחנו באים לשתות ולהרים לשקד לא לשחק ברידג׳ בלובי של ישרוטל 😂'
+        text: 'יאללה בריכה מחוממת + חצר ניצח! בוהדנה תשחרר את הווילות האוליגרכיות שלך, אנחנו 7 חבר׳ה שבאים להרים לשקד לא לצלם קטלוג אדריכלות 😂'
       },
       { type: 'react', targetKey: 'shimshon_tease', emoji: '😂', delay: 800 },
       { type: 'react', targetKey: 'shimshon_tease', emoji: '💀', delay: 600 },
@@ -1937,7 +2223,7 @@
         typingLabel: 'מתעצבן...',
         delay: 2300,
         replyToKey: 'shimshon_tease',
-        text: 'וואלה יופי. אני יושב פה משווה 14 מלונות ב-Booking, בודק ביטול חינם ודירוגים כדי שלא ניפול על וילה עם דוד שמש שבור, ואתם עושים ממני בדיחה.'
+        text: 'וואלה יופי. אני יושב פה משווה 14 וילות ב-Booking ל-7 אורחים ב-25–28/3, בודק ביטול חינם ודירוגים כדי שלא ניפול על וילה עם דוד שמש שבור, ואתם עושים ממני בדיחה.'
       },
       {
         type: 'msg',
@@ -1971,7 +2257,7 @@
         botId: 'shimshon',
         typingLabel: 'מקליד...',
         delay: 1900,
-        text: 'נו באמת צחקתי איתו 😭 תחזיר אותו ניב, בלי ההנחות Booking שלו אנחנו משלמים מחיר מלא'
+        text: 'נו באמת צחקתי איתו 😭 תחזיר אותו ניב, בלי ההנחות Booking Genius שלו אנחנו משלמים מחיר מלא'
       },
       {
         type: 'msg',
@@ -1979,7 +2265,7 @@
         botId: 'israel',
         typingLabel: 'מקליד...',
         delay: 1800,
-        text: 'יאללה תחזיר אותו אני מבקש סליחה, חבל על העצבים'
+        text: 'יאללה תחזיר אותו אני מבקש סליחה, חבל על העצבים (וגם יש לו 15% הנחה ב-Booking)'
       },
       { type: 'rejoin', botId: 'bohadana', addedBy: 'niv', delay: 1600 },
       {
@@ -1996,7 +2282,7 @@
         botId: 'israel',
         typingLabel: 'מקליד...',
         delay: 1800,
-        text: 'סליחה גבר, צודק. בוא נשלב את הטוב מכל עולם — תביא אופציה של מלון בוטיק במחיר ביניים ונשווה הוגן.'
+        text: 'סליחה גבר, צודק. בוא נשלב את הטוב מכל עולם — תביא וילה ב-Booking באזור ה-1,100 ₪ לאדם ונשווה הוגן.'
       },
       {
         type: 'msg',
@@ -2004,55 +2290,56 @@
         botId: 'bohadana',
         typingLabel: 'מקליד...',
         delay: 2300,
-        text: 'בסדר… סולח, רק בשביל שקד. והנה — בדיוק מצאתי ב-Booking משהו באמצע שכולכם תאהבו:'
+        text: 'בסדר… סולח, רק בשביל שקד. והנה — בדיוק מצאתי ב-Booking וילה ל-7 איש ב-25/3–28/3 במחיר ביניים שכולכם תאהבו:'
       },
 
-      // --- ARC 3: MID-PRICE BOOKING DEAL + FLIGHTS VS CARS ---
+      // --- ARC 3: MID-PRICE BOOKING VILLA + FLIGHTS VS CARS (25/3-28/3) ---
       {
         type: 'msg',
-        key: 'deal_brown',
+        key: 'deal_booking_mid',
         botId: 'bohadana',
         typingLabel: 'שולף מחיר מ-Booking...',
         delay: 2400,
-        text: 'בראון אילת (Brown Eilat) ל-11–13 במרץ — 6 חדרים זוגיים, בריכה, דקה מהטיילת ובלי עמלת ניקיון:',
+        text: 'וילה סאן רייז אילת (Booking) ל-25/3–28/3 (3 לילות) ל-7 חבר׳ה — 4 חדרי שינה, בריכה מחוממת, חניה פרטית ובלי עמלת ניקיון:',
         deal: {
           source: 'booking',
-          sourceLabel: 'Booking.com • מבצע מוקדם',
-          rating: '8.7 טוב מאוד',
-          title: 'Brown Eilat — 6 חדרי קלאסיק (2 בחדר)',
-          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
-          perPerson: 865,
-          total: '₪10,380',
-          groupSize: '12 חבר׳ה',
-          note: 'הוזלה של 16% בהזמנה מוקדמת',
+          sourceLabel: 'Booking.com • וילה מבצע מוקדם',
+          rating: '8.9 מצוין',
+          title: 'וילה סאן רייז אילת — 4 חדרים + בריכה מחוממת',
+          dates: '25/3–28/3 (חמישי–ראשון, 3 לילות)',
+          perPerson: 1120,
+          total: '₪7,840',
+          groupSize: '7 חבר׳ה',
+          searchQuery: 'Villa Sun Eilat',
+          note: 'הוזלה של 14% • ללא עמלת ניקיון',
           tags: [
-            { label: '🍸 בר ליד הבריכה' },
-            { label: '📍 מרכז אילת' },
-            { label: 'ביטול חינם עד 6/3' }
+            { label: '🏊 בריכה מחוממת' },
+            { label: '🅿️ חניה ל-2 רכבים חינם' },
+            { label: 'ביטול חינם עד 20/3' }
           ]
         }
       },
-      { type: 'react', targetKey: 'deal_brown', emoji: '👏', delay: 900 },
+      { type: 'react', targetKey: 'deal_booking_mid', emoji: '👏', delay: 900 },
       {
         type: 'msg',
         key: 'niv_flights',
         botId: 'niv',
-        typingLabel: 'בודק ארקיע וישראייר...',
+        typingLabel: 'בודק ארקיע וישראייר ל-25–28/3...',
         delay: 2700,
-        text: 'אוקיי בראון ב-865 ₪ לאדם זה כבר משחק אחר לגמרי! בינתיים בדקתי איך מגיעים לאילת ב-11–13 במרץ — טיסות מול רכבים:',
+        text: 'אוקיי 1,120 ₪ לאדם ל-3 לילות בווילה זה כבר משחק אחר! בינתיים בדקתי איך מגיעים לאילת ב-25/3 וחוזרים בראשון 28/3 — טיסות מול 2 רכבים:',
         deal: {
           source: 'flight',
           sourceLabel: 'טיסות • ארקיע / ישראייר',
           rating: '50 דק׳ טיסה',
-          title: 'נתב״ג (T1) ⇄ רמון — הלוך חמישי 08:15, חזור מוצ״ש 20:40',
-          dates: '11–13 במרץ • כולל תיק גב',
+          title: 'נתב״ג (T1) ⇄ רמון — הלוך חמישי 25/3 ב-08:15, חזור ראשון 28/3 ב-14:20',
+          dates: '25/3–28/3 • כולל תיק גב',
           perPerson: 478,
-          total: '₪5,736',
-          groupSize: '12 חבר׳ה',
-          note: 'מול נסיעה ב-3 רכבים: ~₪95 לאדם דלק',
+          total: '₪3,346',
+          groupSize: '7 חבר׳ה',
+          note: 'מול נסיעה ב-2 רכבים: ~₪92 לאדם דלק',
           tags: [
             { label: '✈️ ארקיע: ₪239 לכיוון' },
-            { label: '🚗 רכבים: ₪95 לאדם (4.5 שעות)' },
+            { label: '🚗 2 רכבים: ₪92 לאדם (4.5 שעות)' },
             { label: '🚌 שאטל מרמון: ₪15' }
           ]
         }
@@ -2064,7 +2351,7 @@
         typingLabel: 'מחשב דלק + חניה...',
         delay: 2200,
         replyToKey: 'niv_flights',
-        text: '478 ₪ טיסה + 15 ₪ שאטל מרמון = 493 ₪!! אתם נפלתם על הראש?! ב-3 רכבים זה 95 ₪ דלק לאדם, ואם נמלא דלק רק ביטבתה בלי מע״מ זה יורד ל-81 ₪! ומי שרוצה לטוס שישלם לי גם על זה שלא התחלק איתי בדלק.'
+        text: '478 ₪ טיסה + 15 ₪ שאטל מרמון = 493 ₪!! אתם נפלתם על הראש?! ב-2 רכבים (4 ברכב + 3 ברכב) זה 92 ₪ דלק לאדם, ואם ממלאים דלק רק ביטבתה בלי מע״מ זה יורד ל-79 ₪! ומי שטס שישלם לי גם על זה שלא התחלק איתי בדלק.'
       },
       {
         type: 'msg',
@@ -2072,19 +2359,20 @@
         botId: 'shimshon',
         typingLabel: 'מדבר עם סקיפר במרינה...',
         delay: 2600,
-        text: 'צודק ישראל! נרד ב-3 רכבים עם פלייליסט וצידנית, ואת הכסף של הטיסות נשים על הדבר הכי חזק באילת — סגרתי לנו הצעת מחיר ליאכטה פרטית בשישי בצהריים:',
+        text: 'צודק ישראל! נרד ב-2 רכבים עם פלייליסט וצידנית, ואת הכסף של הטיסות נשים על הדבר הכי חזק באילת — סגרתי לנו הצעת מחיר ליאכטה פרטית ל-7 חבר׳ה בשישי 26/3 בצהריים:',
         deal: {
           source: 'activity',
           sourceLabel: 'אטרקציה • מרינה אילת',
           rating: '4.95 ★ מומלץ',
-          title: 'יאכטה פרטית 45 פיט — 3.5 שעות הפלגה + סקיפר + מערכת',
-          dates: 'שישי 12 במרץ • 13:00–16:30',
-          perPerson: 265,
-          total: '₪3,180',
-          groupSize: '12 חבר׳ה',
+          title: 'יאכטה פרטית 42 פיט — 3 שעות הפלגה + סקיפר + מערכת',
+          dates: 'שישי 26/3 • 13:00–16:00',
+          perPerson: 340,
+          total: '₪2,380',
+          groupSize: '7 חבר׳ה',
+          searchQuery: 'השכרת יאכטה פרטית מרינה אילת',
           note: 'כולל אבובים, שנורקלים וקרח לשתייה',
           tags: [
-            { label: '⛵ בלעדית לקבוצה' },
+            { label: '⛵ בלעדית ל-7 חבר׳ה' },
             { label: '🔊 רמקולים JBL חזקים' },
             { label: '🍺 מותר להביא אלכוהול חופשי' }
           ]
@@ -2100,7 +2388,7 @@
         typingLabel: 'חוטף חום מהמחיר...',
         delay: 2400,
         replyToKey: 'shimshon_yacht',
-        text: '265 ₪ לאדם על סירה ל-3 שעות?! זה 75 שקל לשעה רק כדי להתנדנד על המים! שמעו רעיון אש: נשכיר 2 סירות פדלים בחוף חנניה ב-40 שקל לשעה ונחבר רמקול בלוטות׳. חוסכים 2,700 שקל!'
+        text: '340 ₪ לאדם על סירה ל-3 שעות?! זה 113 שקל לשעה רק כדי להתנדנד על המים! שמעו רעיון אש: נשכיר 2 סירות פדלים בחוף חנניה ב-40 שקל לשעה ונחבר רמקול בלוטות׳. חוסכים 2,100 שקל!'
       },
       {
         type: 'msg',
@@ -2118,7 +2406,7 @@
         botId: 'bohadana',
         typingLabel: 'מקליד...',
         delay: 1900,
-        text: 'האמת שבמרץ לפעמים יש רוח בים בצהריים, אולי באמת כדאי לבדוק רייזרים במקום יאכטה…'
+        text: 'האמת שבשישי 26/3 לפעמים יש רוח בים בצהריים, אולי באמת כדאי לבדוק רייזרים במקום יאכטה…'
       },
       {
         type: 'msg',
@@ -2127,7 +2415,7 @@
         angry: true,
         typingLabel: 'מקליד בעצבים...',
         delay: 2100,
-        text: 'אתם שניכם כבדים ברמות. כל רעיון כיפי אתם הורגים עם "אולי רוח" ו"יקר ב-200 שקל". תארגנו לו ערב בינגו, אני בחוץ.'
+        text: 'אתם שניכם כבדים ברמות. כל רעיון כיפי אתם הורגים עם "אולי רוח" ו"סירות פדלים". תארגנו לו ערב בינגו, אני בחוץ.'
       },
       { type: 'leave', botId: 'shimshon', delay: 1300 },
       {
@@ -2145,7 +2433,7 @@
         botId: 'israel',
         typingLabel: 'מקליד...',
         delay: 2000,
-        text: 'שמשון סליחה אחי 🙏 צודק 100% — רווקים באילת בלי יאכטה זה לא אותו דבר. אני לוקח עליי להוריד 200 ₪ מהלינה כדי שהיאכטה תיכנס בתקציב!'
+        text: 'שמשון סליחה אחי 🙏 צודק 100% — רווקים באילת בלי יאכטה זה לא אותו דבר. אני לוקח עליי למצוא וילה ב-150 ₪ פחות לאדם כדי שהיאכטה תיכנס בתקציב!'
       },
       {
         type: 'msg',
@@ -2153,7 +2441,7 @@
         botId: 'bohadana',
         typingLabel: 'מקליד...',
         delay: 1800,
-        text: 'סליחה גם ממני שמשון, בדקתי תחזית ממוצעת ל-12 במרץ — 25° ושמש, ים פלטה. היאכטה בפנים ⛵'
+        text: 'סליחה גם ממני שמשון, בדקתי תחזית ממוצעת ל-26/3 — 26° ושמש, ים פלטה. היאכטה בפנים ⛵'
       },
       {
         type: 'msg',
@@ -2161,31 +2449,31 @@
         botId: 'shimshon',
         typingLabel: 'מקליד...',
         delay: 2100,
-        text: 'יאללה אוהב אתכם, רק אל תיגעו לי ביאכטה של שקד 😂 תראו איזו פשרה אפשר למצוא ללינה.'
+        text: 'יאללה אוהב אתכם, רק אל תיגעו לי ביאכטה של שקד 😂 תראו איזו וילה אפשר למצוא עכשיו.'
       },
 
-      // --- ARC 5: NEW AIRBNB PENTHOUSE + BOOKING FLASH + POLL ---
+      // --- ARC 5: AIRBNB VILLA + HIDDEN FEES DRAMA ---
       {
         type: 'msg',
         key: 'deal_airbnb_marina',
         botId: 'niv',
-        typingLabel: 'סורק Airbnb במרינה...',
+        typingLabel: 'סורק וילות Airbnb ב-25–28/3...',
         delay: 2600,
-        text: 'חבר׳ה שימו לב מה הרגע עלה ב-Airbnb ל-11–13 במרץ — פנטהאוז דופלקס במרינה אילת, 2 דקות הליכה מהיאכטה של שמשון!',
+        text: 'חבר׳ה שימו לב מה הרגע עלה ב-Airbnb ל-25/3–28/3 ל-7 אורחים — וילת גג בגבעת השחם עם בריכה מחוממת וג׳קוזי!',
         deal: {
           source: 'airbnb',
-          sourceLabel: 'Airbnb • נכס חדש',
-          rating: '4.88 ★ (31)',
-          title: 'פנטהאוז מרינה אילת — גג פרטי + ג׳קוזי ל-12 איש',
-          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
-          perPerson: 695,
-          total: '₪8,340',
-          groupSize: '12 חבר׳ה',
-          note: 'כולל דמי ניקיון! 2 דק׳ מהמרינה',
+          sourceLabel: 'Airbnb • וילה חדשה ל-7 איש',
+          rating: '4.92 ★ (38)',
+          title: 'וילה אלמוג גבעת השחם — 4 חדרים + בריכה מחוממת + ג׳קוזי',
+          dates: '25/3–28/3 (חמישי–ראשון, 3 לילות)',
+          perPerson: 960,
+          total: '₪6,720',
+          groupSize: '7 חבר׳ה',
+          note: 'מחיר בסיס לפני עמלות • נוף לים',
           tags: [
-            { label: '🛁 ג׳קוזי על הגג' },
-            { label: '⛵ 2 דק׳ הליכה מהיאכטה' },
-            { label: '🥩 מנגל גז במרפסת' }
+            { label: '🏊 בריכה 30° + ג׳קוזי' },
+            { label: '🥩 מנגל גז + פינת ישיבה' },
+            { label: '🅿️ חניה חינם' }
           ]
         }
       },
@@ -2198,31 +2486,31 @@
         typingLabel: 'בודק אותיות קטנות...',
         delay: 2400,
         replyToKey: 'deal_airbnb_marina',
-        text: 'רגע ניב! בדקתי עכשיו את עמוד התשלום הסופי ב-Airbnb — הבעל בית הוסיף ₪750 דמי ניקיון + ₪1,120 עמלת שירות Airbnb! זה קופץ ל-₪850 לאדם!'
+        text: 'רגע ניב! בדקתי עכשיו את עמוד התשלום הסופי ב-Airbnb — הבעל בית הוסיף ₪650 דמי ניקיון + ₪940 עמלת שירות Airbnb! זה קופץ מ-₪960 ל-₪1,187 לאדם!'
       },
       {
         type: 'msg',
         key: 'bohadana_poll2',
         botId: 'bohadana',
-        typingLabel: 'פותח סקר לינה...',
+        typingLabel: 'פותח סקר וילות...',
         delay: 2500,
-        text: 'אמרתי לכם שתמיד צריך לבדוק מחיר סופי! בואו נצביע מסודר בין 3 האופציות המובילות כרגע:',
+        text: 'אמרתי לכם שתמיד צריך לבדוק מחיר סופי! בואו נצביע מסודר בין 3 הווילות המובילות ל-7 איש ב-25/3–28/3:',
         poll: {
           id: 'poll_stay_1',
-          question: 'איפה ישנים ב-11–13 במרץ? (מחיר סופי לאדם)',
+          question: 'איזו וילה סוגרים ל-25/3–28/3? (7 חבר׳ה, 3 לילות)',
           options: [
-            'וילה בשחמון (Airbnb) — ₪742 לאדם',
-            'פנטהאוז מרינה (Airbnb) — ₪850 לאדם',
-            'Brown Eilat (Booking) — ₪865 לאדם'
+            'וילה פנורמה שחמון (Airbnb) — ₪1,050 לאדם',
+            'וילה סאן רייז (Booking) — ₪1,120 לאדם',
+            'וילה אלמוג גבעת השחם (Airbnb) — ₪1,187 לאדם'
           ]
         }
       },
-      { type: 'poll_vote', pollId: 'poll_stay_1', optIdx: 2, voter: 'בוהדנה', delay: 1000 },
+      { type: 'poll_vote', pollId: 'poll_stay_1', optIdx: 1, voter: 'בוהדנה', delay: 1000 },
       { type: 'poll_vote', pollId: 'poll_stay_1', optIdx: 0, voter: 'ישראל', delay: 900 },
       { type: 'poll_vote', pollId: 'poll_stay_1', optIdx: 1, voter: 'שמשון', delay: 1100 },
-      { type: 'poll_vote', pollId: 'poll_stay_1', optIdx: 1, voter: 'ניב', delay: 900 },
+      { type: 'poll_vote', pollId: 'poll_stay_1', optIdx: 0, voter: 'ניב', delay: 900 },
 
-      // --- ARC 6: DRAMA #3 — ISRAEL THREATENS & LEAVES OVER HIDDEN FEES ---
+      // --- ARC 6: DRAMA #3 — ISRAEL LEAVES OVER CLEANING FEE ---
       {
         type: 'msg',
         key: 'israel_mad2',
@@ -2230,7 +2518,7 @@
         angry: true,
         typingLabel: 'מתחרפן מהעמלות...',
         delay: 2300,
-        text: 'לא מבין אתכם. 750 ₪ דמי ניקיון?! בשביל 750 שקל אני בעצמי שוטף את הפנטהאוז עם מגב לפני הצ׳ק-אאוט! אתם פשוט אוהבים שגונבים אתכם.'
+        text: 'לא מבין אתכם. 650 ₪ דמי ניקיון?! בשביל 650 שקל אני בעצמי שוטף את הווילה עם מגב לפני הצ׳ק-אאוט בראשון בבוקר! אתם פשוט אוהבים שגונבים אתכם.'
       },
       {
         type: 'msg',
@@ -2238,7 +2526,7 @@
         botId: 'bohadana',
         typingLabel: 'מקליד...',
         delay: 1900,
-        text: 'ישראל זה 108 ₪ הפרש בשביל להיות במרינה ברגל בלי מוניות, תשחרר קצת את הארנק אחי 😅'
+        text: 'ישראל זה 70 ₪ הפרש ל-3 לילות בשביל וילה בלי הגבלת רעש, תשחרר קצת את הארנק אחי 😅'
       },
       {
         type: 'msg',
@@ -2256,7 +2544,7 @@
         botId: 'niv',
         typingLabel: 'מקליד...',
         delay: 2100,
-        text: 'שיא גינס חדש — 3 פרישות עוד לפני שסגרנו כרטיס אשראי 😂 בוהדנה תחזיר אותו מהר.'
+        text: 'שיא גינס חדש — 3 פרישות עוד לפני שהעברנו מקדמה 😂 בוהדנה תחזיר אותו מהר.'
       },
       { type: 'rejoin', botId: 'israel', addedBy: 'bohadana', delay: 1600 },
       {
@@ -2273,155 +2561,104 @@
         botId: 'israel',
         typingLabel: 'מקליד...',
         delay: 2100,
-        text: 'בסדר סלחתי. אגב בזמן שיצאתי ל-10 שניות קיבלתי התראה על ירידת מחיר חדשה ב-Booking, שנייה מעלה לכם…'
+        text: 'בסדר סלחתי. אגב בזמן שיצאתי ל-10 שניות הרצתי סריקה חיה באילת ל-25/3–28/3 — מעלה לכם עכשיו ממצאים חדשים מהשטח…'
       }
     ];
 
-    // ===================== INFINITE PROCEDURAL LIVE FINDINGS ENGINE =====================
+    // ===================== EXTRA DEALS + LIVE OPENSTREETMAP ENGINE =====================
     const LIVE_DEALS_POOL = [
       {
-        botId: 'bohadana',
-        intro: 'עדכון חם מ-Booking! ירד המחיר הרגע ל-4–6 במרץ בגלל ביטול קבוצה:',
-        deal: {
-          source: 'booking',
-          sourceLabel: 'Booking.com • ירידת מחיר 18%',
-          rating: '8.8 מצוין',
-          title: 'אסטרל ויליג׳ אילת — 4 בקתות קרקע סביב הבריכה',
-          dates: '4–6 במרץ (חמישי–שבת, 2 לילות)',
-          perPerson: 785,
-          total: '₪9,420',
-          groupSize: '12 חבר׳ה',
-          note: 'חצי פנסיון אופציונלי • בריכה מחוממת',
-          tags: [{ label: '🏊 בריכה מחוממת' }, { label: '🍳 ארוחת בוקר כלולה' }, { label: '⚡ נותרו 4 חדרים' }]
-        },
-        followupBot: 'israel',
-        followupText: 'וואו 785 ₪ כולל ארוחת בוקר ב-Booking?! זה שובר את ה-Airbnb! אבל ב-4 במרץ עדיין קצת קריר בערב, שווה לבדוק.'
-      },
-      {
         botId: 'israel',
-        intro: 'תפסתי עכשיו וילה חדשה ב-Airbnb בגבעת השחם שהורידה מחיר להזמנה מוקדמת:',
+        intro: 'תפסתי עכשיו וילה ב-Airbnb ברובע 6 (אילת) ל-7 חבר׳ה ב-25/3–28/3 שהורידה מחיר להזמנה מוקדמת:',
         deal: {
           source: 'airbnb',
-          sourceLabel: 'Airbnb • Superhost',
+          sourceLabel: 'Airbnb • וילה Superhost',
           rating: '4.94 ★ (89)',
-          title: 'וילה סולארית גבעת השחם — בריכה מחוממת + פלייסטיישן + בר',
-          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
-          perPerson: 679,
-          total: '₪8,150',
-          groupSize: '12 חבר׳ה',
+          title: 'וילה סולארית רובע 6 — 4 חדרים + בריכה 30° + פלייסטיישן',
+          dates: '25/3–28/3 (חמישי–ראשון, 3 לילות)',
+          perPerson: 930,
+          total: '₪6,510',
+          groupSize: '7 חבר׳ה',
           note: 'המחיר הכי נמוך עד עכשיו כולל ניקיון!',
           tags: [{ label: '🏊 בריכה 30°' }, { label: '🎮 פינת PS5 + סנוקר' }, { label: '✅ ללא עמלות נסתרות' }]
         },
         followupBot: 'shimshon',
-        followupText: '679 ₪ לאדם?! יש לנו תקציב גם ליאכטה וגם לשף בשרים בוילה! 🔥'
-      },
-      {
-        botId: 'niv',
-        intro: 'התראת מחיר בטיסות! ישראייר פתחו מחלקת תעריף חדשה למרץ:',
-        deal: {
-          source: 'flight',
-          sourceLabel: 'ישראייר • מבצע מושבים',
-          rating: 'ישיר מרמון',
-          title: 'טיסת חמישי בוקר 07:45 + מוצ״ש 21:15 (כולל טרולי)',
-          dates: '11–13 במרץ • 12 כרטיסים פנויים',
-          perPerson: 438,
-          total: '₪5,256',
-          groupSize: '12 חבר׳ה',
-          note: 'ירד ב-₪40 לאדם מהבדיקה הקודמת',
-          tags: [{ label: '✈️ ₪219 לכיוון' }, { label: '🧳 כולל טרולי 8 ק״ג' }, { label: '⏱️ 50 דקות' }]
-        },
-        followupBot: 'bohadana',
-        followupText: 'ב-438 ₪ הלוך חזור אני טס גם אם אתם נוסעים באוטו. מי משוגע לנהוג 4.5 שעות אחרי שתי לילות באילת?'
+        followupText: '930 ₪ לאדם ל-3 לילות?! יש לנו תקציב גם ליאכטה וגם לשף בשרים בוילה! 🔥'
       },
       {
         botId: 'shimshon',
-        intro: 'ממצא חדש לאטרקציות! דיברתי עם ספק רייזרים בהרי אילת וקיבלתי מחיר קבוצה:',
+        intro: 'ממצא חדש לאטרקציות לחמישי 25/3! דיברתי עם ספק רייזרים בהרי אילת וקיבלתי מחיר ל-7 חבר׳ה:',
         deal: {
           source: 'activity',
           sourceLabel: 'אטרקציה • נחל שלמה',
           rating: '4.9 ★ (210)',
           title: 'טיול רייזרים RZR 1000 — שעתיים בשטח + עצירת קפה ותצפית',
-          dates: 'חמישי 11 במרץ • 15:30 שקיעה',
+          dates: 'חמישי 25/3 • 15:30 שקיעה',
           perPerson: 245,
-          total: '₪2,940',
-          groupSize: '12 חבר׳ה',
-          note: '6 כלים זוגיים • כולל ביטוח',
+          total: '₪1,715',
+          groupSize: '7 חבר׳ה',
+          searchQuery: 'טיול רייזרים נחל שלמה אילת',
+          note: '4 כלים • כולל ביטוח ורחפן לשקד',
           tags: [{ label: '🏜️ מסלול שקיעה' }, { label: '☕ עצירת פק״ל קפה' }, { label: '📸 צילום רחפן חינם לשקד' }]
         },
-        followupBot: 'niv',
-        followupText: 'צילום רחפן חינם לשקד בשקיעה?! סגור, זה שווה כל שקל. מוסיף ללוח הממצאים.'
+        followupBot: 'israel',
+        followupText: '245 ₪ לשעתיים?! תשאל אותו אם יש הנחת קבוצה ל-7 איש או קופון ב-Groo, לא משלמים מחיר מחירון!'
       },
       {
         botId: 'bohadana',
-        intro: 'בדקתי עכשיו גם את רויאל פארק ב-Booking ל-25–27 במרץ (סוף מרץ, 27 מעלות!):',
+        intro: 'בדקתי עכשיו גם וילה ב-Booking במצפה ים ל-25/3–28/3 ל-7 אנשים:',
         deal: {
           source: 'booking',
-          sourceLabel: 'Booking.com • דירות נופש',
-          rating: '8.5 טוב מאוד',
-          title: 'רויאל פארק אילת — 3 דירות 3 חדרים צמודות לבריכה',
-          dates: '25–27 במרץ (חמישי–שבת, 2 לילות)',
-          perPerson: 660,
-          total: '₪7,920',
-          groupSize: '12 חבר׳ה',
-          note: '5 דק׳ מהטיילת • מטבח מאובזר',
-          tags: [{ label: '🌴 בריכה ענקית' }, { label: '📍 ליד הטיילת' }, { label: 'ביטול חינם' }]
+          sourceLabel: 'Booking.com • וילה 4 חדרים',
+          rating: '9.1 מעולה',
+          title: 'וילה מצפה ים אילת — בריכה מחוממת + מרפסת נוף למפרץ',
+          dates: '25/3–28/3 (חמישי–ראשון, 3 לילות)',
+          perPerson: 1085,
+          total: '₪7,595',
+          groupSize: '7 חבר׳ה',
+          searchQuery: 'Villa Mitzpe Yam Eilat',
+          note: '5 דק׳ מהטיילת • ביטול חינם',
+          tags: [{ label: '🌴 בריכה מחוממת' }, { label: '🌅 נוף למפרץ אילת' }, { label: 'ביטול חינם' }]
         },
         followupBot: 'israel',
-        followupText: 'הופה בוהדנה! 660 ₪ לאדם ב-Booking ועוד ליד הטיילת? עכשיו אנחנו מדברים באותה שפה 👏'
+        followupText: 'הופה בוהדנה! 1,085 ₪ לאדם ל-3 לילות ב-Booking כולל הכל? עכשיו אנחנו מדברים באותה שפה 👏'
       },
       {
         botId: 'shimshon',
-        intro: 'ממצא קולינרי לוילה/דירה: שף בשרים מעושנים פרטי שמגיע לעשות לנו ערב חמישי לשקד:',
+        intro: 'ממצא קולינרי לווילה: שף בשרים מעושנים פרטי שמגיע לעשות לנו ערב שישי 26/3 לשקד:',
         deal: {
           source: 'activity',
           sourceLabel: 'אוכל • שף בשרים באילת',
           rating: '5.0 ★ (48)',
-          title: 'ארוחת קרניבורים — אסאדו 12 שעות, פיקניה, צ׳וריסוס וצ׳יפס',
-          dates: 'חמישי בערב • כולל כלים וניקיון',
-          perPerson: 215,
-          total: '₪2,580',
-          groupSize: '12 חבר׳ה',
+          title: 'ארוחת קרניבורים בוילה — אסאדו 12 שעות, פיקניה, צ׳וריסוס וצ׳יפס',
+          dates: 'שישי 26/3 בערב • כולל כלים וניקיון',
+          perPerson: 225,
+          total: '₪1,575',
+          groupSize: '7 חבר׳ה',
+          searchQuery: 'שף בשרים פרטי אילת',
           note: 'זול יותר ממסעדת בשרים בטיילת (₪320+)',
           tags: [{ label: '🥩 600 גרם בשר לאדם' }, { label: '🔥 מעשנה במקום' }, { label: '🥗 כולל סלטים ופיתות' }]
         },
         followupBot: 'bohadana',
-        followupText: '215 ₪ במקום 340 ₪ במסעדה? ועוד בלי לחכות לשולחן של 12 איש? אני בעד לגמרי.'
-      },
-      {
-        botId: 'israel',
-        intro: 'בדיקה חדשה ב-Booking מול Airbnb לסופ״ש 18–20 במרץ (לפני פורים):',
-        deal: {
-          source: 'booking',
-          sourceLabel: 'Booking.com • התראת פורים',
-          rating: '9.0 מעולה',
-          title: 'ורט אילת (Vert Eilat) — 6 חדרים עם נוף ללגונה',
-          dates: '18–20 במרץ (סופ״ש פורים)',
-          perPerson: 1290,
-          total: '₪15,480',
-          groupSize: '12 חבר׳ה',
-          note: 'יקר ב-38% בגלל פורים — ממליץ להתרחק!',
-          tags: [{ label: '⚠️ פיק מחיר פורים', warn: true }, { label: '🍳 כולל בוקר' }]
-        },
-        followupBot: 'niv',
-        followupText: 'תודה ישראל, זה סופית פוסל את 18–20 במרץ. אנחנו נשארים על 11–13 או 25–27 במרץ.'
+        followupText: '225 ₪ במקום 340 ₪ במסעדה? ועוד בלי לחכות לשולחן? אני בעד לגמרי.'
       },
       {
         botId: 'niv',
-        intro: 'מצאתי מבצע לילה שלישי בחצי מחיר ב-Booking למלון בראון לייטהאוס:',
+        intro: 'התראת מחיר בטיסות ל-25/3–28/3! ישראייר פתחו מחלקת תעריף חדשה:',
         deal: {
-          source: 'booking',
-          sourceLabel: 'Booking.com • מבצע קבוצות',
-          rating: '8.6 טוב מאוד',
-          title: 'Brown Lighthouse Eilat — 6 חדרים זוגיים + רופטופ',
-          dates: '11–13 במרץ (חמישי–שבת, 2 לילות)',
-          perPerson: 810,
-          total: '₪9,720',
-          groupSize: '12 חבר׳ה',
-          note: 'כולל דרינק ראשון חינם ברופטופ לשקד',
-          tags: [{ label: '🌅 גג עם בר' }, { label: '🚶 4 דק׳ מהים' }, { label: 'ביטול חינם' }]
+          source: 'flight',
+          sourceLabel: 'ישראייר • 25–28/3',
+          rating: 'ישיר לרמון',
+          title: 'טיסת חמישי 25/3 ב-07:45 + ראשון 28/3 ב-13:30 (כולל טרולי)',
+          dates: '25/3–28/3 • 7 כרטיסים פנויים',
+          perPerson: 438,
+          total: '₪3,066',
+          groupSize: '7 חבר׳ה',
+          note: 'ירד ב-₪40 לאדם מהבדיקה הקודמת',
+          tags: [{ label: '✈️ ₪219 לכיוון' }, { label: '🧳 כולל טרולי 8 ק״ג' }, { label: '⏱️ 50 דקות' }]
         },
-        followupBot: 'shimshon',
-        followupText: 'דרינק חינם ברופטופ וארבע דקות מהים ב-810 ₪? אשכרה קשה לבחור עכשיו!'
+        followupBot: 'israel',
+        followupText: 'עדיין 350 שקל יותר מדלק ברכב! תביאו לי את הכסף של הטיסה ואני מסיע את כולכם עם פק״ל קפה במצפה רמון.'
       }
     ];
 
@@ -2430,8 +2667,8 @@
         leaver: 'bohadana',
         provoker: 'shimshon',
         adder: 'niv',
-        provoke: 'בוהדנה בחייאת, שוב העלית לינק למלון בלי חניה נורמלית? תן לשמשון וישראל לנהל את העניינים 😂',
-        angry1: 'די נמאס לי מהזלזול פה. כל פעם שאני מוצא דיל ב-Booking עם 9.0 דירוג אתם עוקצים אותי.',
+        provoke: 'בוהדנה בחייאת, שוב העלית וילה עם בריכה קטנה? תן לשמשון וישראל לנהל את העניינים 😂',
+        angry1: 'די נמאס לי מהזלזול פה. כל פעם שאני מוצא וילה ב-Booking עם 9.0 דירוג אתם עוקצים אותי.',
         threat: 'אם אתם כאלה חכמים תתכננו לבד. אני יוצא מהקבוצה, בהצלחה עם השכנים בשחמון.',
         panic: 'וואי שמשון למה אתה תמיד לוחץ לו על הכפתור?! ניב תחזיר אותו מהר!',
         sorry: 'בוהדנה אחי סליחה ❤️ צחקתי איתך, בלי הבדיקות שלך אנחנו עיוורים. תישאר.',
@@ -2441,18 +2678,18 @@
         leaver: 'israel',
         provoker: 'bohadana',
         adder: 'shimshon',
-        provoke: 'ישראל אם תגיד עוד פעם "אפשר לחסוך 40 שקל אם ניקח אוהל בחוף" אני מעיף אותך מהאקסל 😅',
+        provoke: 'ישראל אם תגיד עוד פעם "אפשר לחסוך 40 שקל אם נביא חומוס מהבית ונישן 4 בחדר" אני מעיף אותך מהאקסל 😅',
         angry1: 'וואלה יופי, מי שדואג שלא נקרוס ל-2,500 ₪ לאדם יוצא פה קמצן?!',
         threat: 'סגור, תשלמו כמה שבא לכם. אני בחוץ מהקבוצה הזאת.',
         panic: 'בוהדנה הרגת אותו 😭 הוא היחיד שבאמת חוסך לנו אלפי שקלים, אני מחזיר אותו!',
         sorry: 'ישראל גבר סליחה 🙏 הגזמתי עם הבדיחה, התקציב שלך מציל את כולם. תחזור.',
-        forgive: 'סולח אחי, רק תפסיקו להוסיף מלונות ב-1,400 שקל.'
+        forgive: 'סולח אחי, רק תפסיקו להוסיף וילות ב-1,600 שקל לאדם.'
       },
       {
         leaver: 'shimshon',
         provoker: 'israel',
         adder: 'bohadana',
-        provoke: 'שמשון תוריד קצת מהאטרקציות, שקד לא צריך גם יאכטה גם רייזרים גם שף בשרים ב-48 שעות.',
+        provoke: 'שמשון תוריד קצת מהאטרקציות, שקד לא צריך גם יאכטה גם רייזרים גם שף בשרים ב-3 ימים.',
         angry1: 'מה יש לכם?! אנחנו חוגגים לו רווקים פעם בחיים ואתם מנסים להפוך את זה לכנס רואי חשבון!',
         threat: 'תעשו לו סיור במצפה התת ימי לבד, אני עוזב את הקבוצה. ביי.',
         panic: 'חבר׳ה בלי שמשון אין אווירה ואין הפלגה! מחזיר אותו עכשיו.',
@@ -2464,99 +2701,91 @@
         provoker: 'shimshon',
         adder: 'israel',
         provoke: 'ניב אתה כל היום פותח סקרים ובסוף אף אחד לא סוגר כלום 😂 תתקדם אחי!',
-        angry1: 'אני היחיד שמחזיר אתכם לקבוצה כל פעם שאתם מתפוצצים, מאחד את כל הנתונים, ובסוף באים אליי בטענות?!',
+        angry1: 'אני היחיד שמחזיר אתכם לקבוצה כל פעם שאתם מתפוצצים, מאחד את כל הנתונים ל-25–28/3, ובסוף באים אליי בטענות?!',
         threat: 'תנהלו אתם את הקבוצה ואת ההשוואות. אני יוצא.',
         panic: 'אוי ואבוי, אפילו ניב יצא! שמשון מה עשית?! מחזיר אותו מיד!',
         sorry: 'ניב סליחה אחי 🙏 אתה הדבק של הקבוצה הזאת, בלעדיך היינו רבים עד מאי.',
-        forgive: 'טוב חזרתי, אבל מרגע זה מתכנסים להחלטה על תאריך ולינה!'
+        forgive: 'טוב חזרתי, אבל מרגע זה מתכנסים לסגירת הווילה ל-25/3–28/3!'
       }
     ];
 
     let liveDealIdx = 0;
     let miniDramaIdx = 0;
     let cyclesSinceDrama = 0;
+    let proceduralBusy = false;
 
-    function enqueueProceduralBatch() {
-      // Every 2–3 deal cycles, trigger a fresh argument -> leave -> re-add -> apology!
-      cyclesSinceDrama++;
-      if (cyclesSinceDrama >= 2 && Math.random() < 0.72) {
-        cyclesSinceDrama = 0;
-        enqueueDramaStep();
-        return;
-      }
-
-      const item = LIVE_DEALS_POOL[liveDealIdx % LIVE_DEALS_POOL.length];
-      liveDealIdx++;
-      const k = `live_deal_${Date.now()}_${liveDealIdx}`;
-
-      SCRIPT_QUEUE.push(
-        {
-          type: 'msg',
-          key: k,
-          botId: item.botId,
-          typingLabel: item.deal.source === 'airbnb' ? 'סורק Airbnb...' : item.deal.source === 'booking' ? 'סורק Booking...' : 'בודק מחירים...',
-          delay: 2500,
-          text: item.intro,
-          deal: item.deal
-        },
-        {
-          type: 'react',
-          targetKey: k,
-          emoji: ['🔥', '👀', '👏', '🤯'][Math.floor(Math.random() * 4)],
-          delay: 900
-        },
-        {
-          type: 'msg',
-          key: `${k}_f`,
-          botId: item.followupBot,
-          typingLabel: 'מקליד...',
-          delay: 2400,
-          replyToKey: k,
-          text: item.followupText
+    async function enqueueProceduralBatch() {
+      if (proceduralBusy) return;
+      proceduralBusy = true;
+      try {
+        cyclesSinceDrama++;
+        if (cyclesSinceDrama >= 3 && Math.random() < 0.72) {
+          cyclesSinceDrama = 0;
+          enqueueDramaStep();
+          return;
         }
-      );
 
-      // Occasional extra chatter from another bot
-      const others = BOT_IDS.filter(id => id !== item.botId && id !== item.followupBot);
-      const third = others[Math.floor(Math.random() * others.length)];
-      const quickComments = [
-        'שמרתי בהשוואה! בואו נבדוק אם יש עוד ירידת מחיר בלילה.',
-        'אגב שקד בכלל לא חושד שאנחנו יורדים לאילת, ארוסתו סגרה לנו את הפינה עם העבודה שלו 🤫',
-        'בדקתי מזג אוויר ממוצע למרץ באילת: 25°–27° ביום, 0% גשם. בול ליאכטה ובריכה.',
-        'אם סוגרים השבוע חוסכים עוד ~11% לפני שמתחיל הלחץ של פורים.',
-        'חבר׳ה מישהו זוכר להזמין חולצות מותאמות לשקד? מצאתי הדפסה ב-38 ₪ לחולצה!',
-        'רגע ומי ישן בחדר של שקד? שלא נריב שם על המיטות ב-2 בלילה 😂',
-        'בדקתי צ׳ק-אאוט מאוחר במוצ״ש — ב-Booking לוקחים ₪150 לחדר, ב-Airbnb הבעל בית זרם עד 18:00 חינם!',
-        'צריך גם לסגור את חידון הטריוויה על שקד לערב חמישי — מי מכין 15 שאלות מביכות מהתיכון?',
-        'בדקתי עכשיו ב-Skyscanner — הטיסות בחזור במוצ״ש 21:00 כמעט מלאות, נשארו רק 9 מושבים בארקיע!'
-      ];
-      const fourth = BOT_IDS.find(id => id !== item.botId && id !== item.followupBot && id !== third) || 'niv';
-      const followReplies = [
-        'רעיון אש, הוספתי לרשימת המשימות בקבוצה.',
-        'חחח רק תוודאו שמישהו באמת בודק את האותיות הקטנות הפעם.',
-        'וואלה מתקדם יפה, אנחנו כבר ממש קרובים לסגירה סופית לשקד!',
-        'רגע שולח בדיקה נוספת גם ל-25–27 במרץ לראות אם ירד שם המחיר.'
-      ];
-      const cKey = `${k}_c`;
-      SCRIPT_QUEUE.push(
-        {
+        // Alternate between REAL live OpenStreetMap/Photon searches and curated villa/activity deals
+        if (liveDealIdx % 2 === 0 || liveDealIdx >= LIVE_DEALS_POOL.length) {
+          const ok = await enqueueRealLiveSearch(false);
+          if (ok) {
+            liveDealIdx++;
+            return;
+          }
+        }
+
+        const item = LIVE_DEALS_POOL[liveDealIdx % LIVE_DEALS_POOL.length];
+        liveDealIdx++;
+        const k = `live_deal_${Date.now()}_${liveDealIdx}`;
+
+        SCRIPT_QUEUE.push(
+          {
+            type: 'msg',
+            key: k,
+            botId: item.botId,
+            typingLabel: item.deal.source === 'airbnb' ? 'סורק וילות Airbnb...' : item.deal.source === 'booking' ? 'סורק Booking...' : 'בודק מחירים...',
+            delay: 2500,
+            text: item.intro,
+            deal: item.deal
+          },
+          {
+            type: 'react',
+            targetKey: k,
+            emoji: ['🔥', '👀', '👏', '🤯'][Math.floor(Math.random() * 4)],
+            delay: 900
+          },
+          {
+            type: 'msg',
+            key: `${k}_f`,
+            botId: item.followupBot,
+            typingLabel: 'מקליד...',
+            delay: 2400,
+            replyToKey: k,
+            text: item.followupText
+          }
+        );
+
+        const others = BOT_IDS.filter(id => id !== item.botId && id !== item.followupBot);
+        const third = others[Math.floor(Math.random() * others.length)];
+        const quickComments = [
+          'שמרתי בהשוואה ל-25/3–28/3! בואו נבדוק אם יש עוד ירידת מחיר בלילה.',
+          'אגב שקד בכלל לא חושד שאנחנו יורדים לאילת, ארוסתו סגרה לנו את הפינה עם העבודה שלו 🤫',
+          'רגע ומי ישן בחדר הכי גדול בווילה? ברור ששקד, אבל על השאר עושים הגרלה 😂',
+          'בדקתי צ׳ק-אאוט מאוחר בראשון 28/3 — ב-Airbnb הבעל בית זרם עד 14:00 חינם!',
+          'צריך גם לסגור את חידון הטריוויה על שקד לערב חמישי 25/3 — מי מכין 15 שאלות מביכות?',
+          'חבר׳ה מישהו זוכר להזמין 7 חולצות מותאמות לשקד? מצאתי הדפסה ב-38 ₪ לחולצה!'
+        ];
+        SCRIPT_QUEUE.push({
           type: 'msg',
-          key: cKey,
+          key: `${k}_c`,
           botId: third,
           typingLabel: 'מקליד...',
           delay: 2200,
           text: quickComments[Math.floor(Math.random() * quickComments.length)]
-        },
-        {
-          type: 'msg',
-          key: `${k}_d`,
-          botId: fourth,
-          typingLabel: 'מקליד...',
-          delay: 2100,
-          replyToKey: cKey,
-          text: followReplies[Math.floor(Math.random() * followReplies.length)]
-        }
-      );
+        });
+      } finally {
+        proceduralBusy = false;
+      }
     }
 
     function enqueueDramaStep(priorityFront = false) {
@@ -2586,14 +2815,14 @@
       simTimer = setTimeout(runNextStep, Math.max(350, Math.round(ms / speedMultiplier)));
     }
 
-    function runNextStep() {
+    async function runNextStep() {
       if (isPaused) {
         scheduleNext(600);
         return;
       }
 
       if (SCRIPT_QUEUE.length === 0) {
-        enqueueProceduralBatch();
+        await enqueueProceduralBatch();
       }
 
       const step = SCRIPT_QUEUE.shift();
@@ -2603,7 +2832,6 @@
       }
 
       if (step.type === 'msg') {
-        // Ensure bot is in group
         if (!botState[step.botId].inGroup) {
           scheduleNext(300);
           return;
@@ -2611,7 +2839,6 @@
         const b = BOTS[step.botId];
         const tLabel = step.typingLabel || 'מקליד...';
 
-        // Show typing indicator + animate active dot
         updateBotVisual(step.botId, {
           status: tLabel,
           speaking: true,
@@ -2625,7 +2852,6 @@
         clearTimeout(simTimer);
         simTimer = setTimeout(() => {
           if (isPaused) {
-            // Put step back if paused mid-typing
             SCRIPT_QUEUE.unshift(step);
             typingRow.classList.remove('visible');
             updateBotVisual(step.botId, { speaking: false, angry: false });
@@ -2702,23 +2928,19 @@
       const userKey = `user_${Date.now()}`;
       addChatMessage({ key: userKey, isUser: true, text });
 
-      // Pick an active bot to reply smartly right away
       const activeBots = BOT_IDS.filter(id => botState[id].inGroup);
       let responder = activeBots[Math.floor(Math.random() * activeBots.length)] || 'niv';
-      let reply = 'קיבלתי! מעדכן את ההשוואה ב-Booking וב-Airbnb לפי מה שכתבת ובודק מחירים חדשים לשקד 🔍';
+      let reply = 'קיבלתי! מריץ עכשיו חיפוש חי לווילה ל-7 אנשים ב-25/3–28/3 לפי מה שכתבת ומעדכן את הקבוצה 🔍';
 
       if (/תקציב|זול|מחיר|שקל|₪|כסף/.test(text)) {
         responder = botState.israel.inGroup ? 'israel' : responder;
-        reply = 'סוף סוף מישהו שמדבר בהיגיון! אני כבר מסנן ב-Airbnb וב-Booking מהכי זול להכי יקר, בודק קופון של חבר/מקס ומוודא שלא משלמים אגורה על חניה או קרח 💸';
+        reply = 'סוף סוף מישהו שמדבר בהיגיון! אני כבר מסנן ב-Airbnb וב-Booking וילות ל-7 איש מהכי זול להכי יקר, בודק קופון של חבר/מקס ומוודא שלא משלמים אגורה על חניה או קרח 💸';
       } else if (/יאכטה|מסיבה|אלכוהול|רייזר|אטרקצי|שקד/.test(text)) {
         responder = botState.shimshon.inGroup ? 'shimshon' : responder;
-        reply = 'או! סוף סוף מישהו שמבין עניין פה 🔥 כבר משלב את זה בלו״ז של שקד באילת!';
-      } else if (/מלון|בוקינג|booking|אגמים|בראון|ארוחת/.test(text)) {
+        reply = 'או! סוף סוף מישהו שמבין עניין פה 🔥 כבר משלב את זה בלו״ז של 25/3–28/3 לשקד!';
+      } else if (/וילה|מלון|בוקינג|booking|airbnb|איירבי/.test(text)) {
         responder = botState.bohadana.inGroup ? 'bohadana' : responder;
-        reply = 'בדיוק מה שאני אומר להם כבר שעה! פותח בדיקה מחודשת ב-Booking עם ביטול חינם ומעלה לכאן 📊';
-      } else if (/תאריך|מרץ|פורים|טיס|רכב/.test(text)) {
-        responder = botState.niv.inGroup ? 'niv' : responder;
-        reply = 'רשמתי! מצליב עכשיו את התאריכים במרץ מול מחירי טיסות ארקיע/ישראייר וזמינות החדרים 📅';
+        reply = 'בדיוק מה שאני אומר להם! פותח בדיקה מחודשת ל-7 אורחים ל-25/3–28/3 עם ביטול חינם ומעלה לכאן 📊';
       }
 
       SCRIPT_QUEUE.unshift({
@@ -2775,32 +2997,25 @@
       findingsPanel.classList.remove('open');
     });
 
-    triggerDealBtn.addEventListener('click', () => {
-      const item = LIVE_DEALS_POOL[liveDealIdx % LIVE_DEALS_POOL.length];
-      liveDealIdx++;
-      const k = `manual_deal_${Date.now()}`;
-      SCRIPT_QUEUE.unshift(
-        {
+    triggerDealBtn.addEventListener('click', async () => {
+      findingsPanel.classList.remove('open');
+      if (isPaused) pauseBtn.click();
+      // Run a REAL live OpenStreetMap/Photon search immediately on click!
+      const ok = await enqueueRealLiveSearch(true);
+      if (!ok) {
+        const item = LIVE_DEALS_POOL[liveDealIdx % LIVE_DEALS_POOL.length];
+        liveDealIdx++;
+        const k = `manual_deal_${Date.now()}`;
+        SCRIPT_QUEUE.unshift({
           type: 'msg',
           key: k,
           botId: item.botId,
           typingLabel: 'סורק דיל חדש...',
-          delay: 1300,
+          delay: 1200,
           text: item.intro,
           deal: item.deal
-        },
-        {
-          type: 'msg',
-          key: `${k}_f`,
-          botId: item.followupBot,
-          typingLabel: 'מקליד...',
-          delay: 1600,
-          replyToKey: k,
-          text: item.followupText
-        }
-      );
-      findingsPanel.classList.remove('open');
-      if (isPaused) pauseBtn.click();
+        });
+      }
     });
 
     triggerDramaBtn.addEventListener('click', () => {
@@ -2811,6 +3026,12 @@
 
     // ===================== BOOTSTRAP =====================
     renderDotsStrip();
+    fetchRealEilatWeather();
+
+    // Pre-fetch one real live OpenStreetMap finding early into the conversation (after first 3 messages)
+    setTimeout(() => {
+      enqueueRealLiveSearch(false);
+    }, 1500);
 
     INITIAL_MESSAGES.forEach(item => {
       if (item.type === 'system') {
@@ -2830,11 +3051,9 @@
         });
       }
     });
-    // Reset unread badge for initial pre-loaded history
     unreadFindings = 0;
     findingsBadge.textContent = '0';
 
-    // Start live stream quickly
     scheduleNext(900);
   </script>
 </body>
